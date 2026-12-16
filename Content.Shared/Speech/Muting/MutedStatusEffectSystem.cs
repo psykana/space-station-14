@@ -44,13 +44,8 @@ public sealed partial class MutedStatusEffectSystem : EntitySystem
         ref StatusEffectRelayedEvent<RefreshMobConditionsEvent> args)
     {
         // A delayed mute silences once it starts, which is when it refreshes.
-        if (!_effectQuery.TryComp(ent, out var effect) || !effect.Applied)
-            return;
-
-        // Args is a property: add to a copy and write it back.
-        var conditions = args.Args;
-        conditions.Add(MobCondition.Silenced);
-        args.Args = conditions;
+        if (_effectQuery.TryComp(ent, out var effect) && effect.Applied)
+            args.Args.Add(MobCondition.Silenced);
     }
 
     private void OnGetReason(Entity<MutedStatusEffectComponent> ent,

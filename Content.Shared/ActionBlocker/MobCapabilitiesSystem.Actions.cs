@@ -371,9 +371,8 @@ public sealed partial class MobCapabilitiesSystem
 
         if ((required & MobCapability.Point) != 0)
         {
-            // Raised broadcast too.
             var ev = new PointAttemptEvent(user);
-            RaiseLocalEvent(user, ev, true);
+            RaiseLocalEvent(user, ref ev);
             if (ev.Cancelled)
                 return false;
         }

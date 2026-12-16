@@ -95,7 +95,7 @@ public abstract partial class SharedStunSystem : EntitySystem
     private void OnStunShutdown(Entity<StunnedComponent> ent, ref ComponentShutdown args)
     {
         // This exists so the client can end their funny animation if they're playing one.
-        RefreshConditions(ent, ent.Comp, args);
+        Capabilities.Refresh(ent.Owner);
         Appearance.RemoveData(ent, StunVisuals.SeeingStars);
     }
 

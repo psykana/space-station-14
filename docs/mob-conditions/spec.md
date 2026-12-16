@@ -588,8 +588,8 @@ A status effect lives on its own entity, so it declares through the relayed even
   guard in place of PR-2.
 - **SE-2.** A delayed effect declares only once it starts. `StatusEffectAppliedEvent` is raised when
   the effect starts, not when it is added, so SE-4's refresh happens then.
-- **SE-3.** `Args` is a property of the relay wrapper. Add to a copy and assign it back, or the add is
-  lost. A handler of the relayed `GetMobConditionReasonEvent` writes through a copy the same way, and
+- **SE-3.** `Args` is a field of the relay wrapper, and the relay copies it back to the event it
+  wraps. Declare with `args.Args.Add(...)`. A handler of the relayed `GetMobConditionReasonEvent`
   leaves a reason that is already set (EV-4).
 - **SE-4.** Refresh `args.Target` on `StatusEffectAppliedEvent` and on `StatusEffectRemovedEvent`.
   The removed event is raised after the effect has left the entity's container, so that refresh no

@@ -262,7 +262,7 @@ duplicate them are included.
 | `SharedVirtualItemSystem` (`Inventory/VirtualItem/`) | A virtual item can't be interacted with. | [x] |
 | `SharedSubFloorHideSystem` (`SubFloor/`) | Things hidden under the floor can't be touched or attacked. Users with `BypassInteractionChecksComponent` may touch them. | [x] |
 | `MultiHandedItemSystem` (`Item/`) | Picking up needs enough free hands. The message is the reason. | [x] |
-| `SharedMechSystem.Relay` (`Mech/EntitySystems/`) | Relays the `Attack` veto to the pilot as `MechPilotRelayedEvent<MobActionTargetAttemptEvent>`. The guardian's relayed handler moved with it. | [x] veto; [ ] delete the `GettingAttackedAttemptEvent` relay |
+| `MechSystem.Relay` (`Mech/Systems/`) | Relays the `Attack` veto to the pilot as `MechPilotRelayedEvent<MobActionTargetAttemptEvent>`. The guardian's relayed handler moved with it. | [x] veto; [ ] delete the `GettingAttackedAttemptEvent` relay |
 | client `DragDropSystem.ValidDragDrop` (`Content.Client/Interaction/`) | Asks `CanPerform` about the target and the dragged entity. | [x] |
 | none | `GettingUsedAttemptEvent` and `ThrowItemAttemptEvent` have no subscribers. | [ ] delete (§1.6) |
 
