@@ -131,7 +131,7 @@ public abstract partial class ClothingSystem : EntitySystem
             return;
         args.Handled = _invSystem.TryUnequip(args.User, target, args.Slot, clothing: ent.Comp, predicted: true, checkDoafter: false, triggerHandContact: true);
         if (args.Handled)
-            _handsSystem.TryPickup(args.User, ent);
+            _handsSystem.TryPickup(args.User, ent, showPopup: true);
     }
 
     [SubscribeLocalEvent]

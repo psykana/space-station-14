@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Examine;
 using Content.Shared.Eye;
 using Content.Shared.Ghost.Components;
@@ -26,6 +27,7 @@ namespace Content.Shared.Pointing;
 public abstract partial class SharedPointingSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] protected ExamineSystemShared Examine = default!;
     [Dependency] protected IGameTiming GameTiming = default!;
     [Dependency] protected SharedTransformSystem TransformSystem = default!;
@@ -134,10 +136,8 @@ public abstract partial class SharedPointingSystem : EntitySystem
         if (IsPointingArrow(pointed))
             return false;
 
-        var ev = new PointAttemptEvent(pointer);
-        RaiseLocalEvent(pointer, ref ev);
-
-        return !ev.Cancelled && InRange(pointer, coordinates);
+        var req = new InteractionRequirements { Required = MobCapability.Point };
+        return _capabilities.CanPerform(pointer, req) && InRange(pointer, coordinates);
     }
 
     public EntityUid Point(EntityUid pointer, EntityCoordinates coordinates, EntityUid pointed)

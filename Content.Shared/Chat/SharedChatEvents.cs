@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Inventory;
 using Content.Shared.Radio;
 using Content.Shared.Speech;
@@ -44,12 +45,28 @@ public sealed class TransformSpeechEvent : CancellableEntityEventArgs, IInventor
 public sealed class CheckIgnoreSpeechBlockerEvent : EntityEventArgs
 {
     public EntityUid Sender;
+
+    /// <summary>
+    /// What the message is being sent as. <see cref="Ignoring"/> has no effect on an emote.
+    /// </summary>
+    public InGameICChatType ChatType;
+
+    /// <summary>
+    /// Skips every speech check for this message.
+    /// </summary>
     public bool IgnoreBlocker;
 
-    public CheckIgnoreSpeechBlockerEvent(EntityUid sender, bool ignoreBlocker)
+    /// <summary>
+    /// Conditions forgiven for this message's speech check. Raised as the message is sent, so a handler may spend a
+    /// one-shot grant here.
+    /// </summary>
+    public MobCondition Ignoring;
+
+    public CheckIgnoreSpeechBlockerEvent(EntityUid sender, bool ignoreBlocker, InGameICChatType chatType)
     {
         Sender = sender;
         IgnoreBlocker = ignoreBlocker;
+        ChatType = chatType;
     }
 }
 
