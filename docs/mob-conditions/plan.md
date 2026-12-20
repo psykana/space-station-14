@@ -58,7 +58,7 @@ pieces, and each piece plans its own compatibility then.
   unconscious (CON-4).
 - [x] The bookkeeper never shows popups: delete `MobCapabilitiesSystem.CanPickup` and its
   `showPopup` path (CON-2).
-- [x] `SharedHandsSystem.TryPickup` and `TryPickupAnyHand` take `showPopup = false`; the player paths
+- [x] `SharedHandsSystem.TryPickup`, `TryPickupAnyHand` and `PickupOrDrop` take `showPopup = false`; the player paths
   pass true; `CanPickupToHand` shows the reason when asked (CON-3).
 - [ ] Popups leave the rule handlers for their consumers: the guardian's throttled popup
   (`GuardianSystem.OnGuardianAttackAttempt`, `OnPilotAttackAttempt`), pacification's
@@ -133,8 +133,9 @@ These items don't wait for any open question:
   every call (MOV-4).
 - [ ] The server `Dirty`s the mover when the value changes; `InputMoverComponentState` keeps carrying
   it (MOV-3).
-- [ ] On the client, `SharedMoverController.OnMoverHandleState` raises `CanMoveUpdatedEvent` when it
-  changes `CanMove`, and the bookkeeper's state handling stops writing it (MOV-3, MOV-4).
+- [x] On the client, nothing but `SharedMoverController.OnMoverHandleState` writes `CanMove` while state is
+  being applied: `UpdateCanMove` does nothing then (MOV-3).
+- [ ] `OnMoverHandleState` raises `CanMoveUpdatedEvent` when it changes `CanMove` (MOV-4).
 
 These finish only once the vehicle (Q18) and the replay spectator (Q19) are decided:
 - [ ] The cache check covers `CanMove` (CC-1). Until every `UpdateCanMoveEvent` subscriber is a source,
@@ -457,11 +458,12 @@ Pure-table tests are plain NUnit tests against the static functions, in
 | RSN-8, EVT-2 | `RuleEventsKeepTheFirstReason` | table | [x] |
 | CON-1 | `SelfUncuff` | integration | [x] |
 | CON-6 | `UnconsciousSelfUncuffNoPopup` | integration | [ ] |
-| CON-3 | `ProgrammaticPickupNoPopup` | integration | [ ] |
-| PR-5 | `SleepIsUnconsciousAndWakeStandsUp` | integration | [x] |
+| CON-3 | `ProgrammaticPickupNoPopup`, `StoragePickupExplainsItself` | integration | [x] |
+| PR-5 | `SleepIsUnconsciousAndWakeStandsUp`, `WakeStandsUpWithoutKnockdown`, `RejuvenateSleeperStandsUp` | integration | [x] |
 | PR-1, RF-4 | `WakeWhileCuffed`, `CuffCritReviveKeepsRestraint`: sources don't refcount | integration | [x] |
 | SE-1, SE-2 | `MutedIsSilenced`, `DelayedMuteSilencesOnStart` | integration | [x] |
 | SPK-2 | `ForceSayForgivesUnconsciousOnce`, `ForceSayOnFallingAsleep`: rewrite for the force-say message | integration | [x]; [ ] rewrite |
+| SPK-2 | `EmoteKeepsForceSayGrant`: an emote leaves the grant for the line; rewrite with the two above | integration | [x]; [ ] rewrite |
 | SPK-2 | `ForceSayWithoutGrantIsOrdinarySpeech`: a stun force-say is sent with the normal checks | integration | [ ] |
 | SPK-2 | `UnconsciousBlocksEverything` (integration): a query neither honours nor spends the grant | integration | [x] |
 | SPK-3 | `LastWordsMask`, `LastWordsWhileAsleepInCrit` | integration | [x] |
@@ -473,6 +475,7 @@ Pure-table tests are plain NUnit tests against the static functions, in
 | RL-1 | `StationAiDoesNotUncancel`, until EVT-2 lands; after that the type enforces it and no test is needed | integration | [ ] |
 | RF-8, Q18 | `VehicleReentrancy`: stunning an operator stops the vehicle in the same tick. Needed while the vehicle's `UpdateCanMoveEvent` handler runs inside RF-6. | integration | [ ] |
 | MOV-1, MOV-2 | `MoverWithoutComponentStillChecksBody`: a mover without the bookkeeper's component can't move with a static body, and can once it changes | integration | [ ] |
+| MOV-3 | `ClientKeepsServerCanMove` | integration | [x] |
 | MOV-4 | `CanMoveUpdatedOnlyOnChange` | integration | [ ] |
 | EC-1, EC-2 | `HasMobConditionCondition`: answers from the expanded set; the guidebook text uses member names | integration | [ ] |
 | §3.2 | `VirtualItemVetoesInteraction` | integration | [x] |

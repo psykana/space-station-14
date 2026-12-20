@@ -8,11 +8,17 @@ using Content.Shared.Bed.Sleep;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Cuffs.Components;
 using System.Linq;
+using Content.Shared.Chat;
 using Content.Shared.Damage.ForceSay;
+using Content.Shared.Gravity;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Pulling.Components;
+using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.Rejuvenate;
+using Content.Shared.Standing;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Stunnable;
 using Robust.Shared.GameObjects;
@@ -55,7 +61,9 @@ public sealed class MobConditionTest : InteractionTest
   - type: Speech
   - type: Cuffable
   - type: MobState
+  - type: StandingState
   - type: MobCapabilities
+  - type: Pullable # after the two above and InputMover: states are applied in this order, see ClientKeepsServerCanMove
 
 - type: entity
   id: MobConditionTestCuffs
@@ -69,7 +77,9 @@ public sealed class MobConditionTest : InteractionTest
     [SidedDependency(Side.Server)] private readonly ChatSystem _sChat = default!;
     [SidedDependency(Side.Server)] private readonly CuffableSystem _sCuffable = default!;
     [SidedDependency(Side.Server)] private readonly MobStateSystem _sMobState = default!;
+    [SidedDependency(Side.Server)] private readonly PullingSystem _sPulling = default!;
     [SidedDependency(Side.Server)] private readonly SleepingSystem _sSleeping = default!;
+    [SidedDependency(Side.Server)] private readonly StandingStateSystem _sStanding = default!;
     [SidedDependency(Side.Server)] private readonly SharedStunSystem _sStun = default!;
     [SidedDependency(Side.Server)] private readonly StatusEffectsSystem _sStatus = default!;
     [SidedDependency(Side.Client)] private readonly MobCapabilitiesSystem _cCapabilities = default!;
@@ -303,10 +313,10 @@ public sealed class MobConditionTest : InteractionTest
             SEntMan.AddComponent<AllowNextCritSpeechComponent>(SPlayer).Timeout = STiming.CurTime + TimeSpan.FromMinutes(1);
 
             // Last words skip the hook entirely, so they must not spend a pending force-say grant.
-            Assert.That(_sChat.CheckIgnoreSpeechBlocker(SPlayer, true, out var skipped), Is.True);
+            Assert.That(_sChat.CheckIgnoreSpeechBlocker(SPlayer, true, InGameICChatType.Speak, out var skipped), Is.True);
             Assert.That(skipped, Is.EqualTo(MobCondition.None));
 
-            Assert.That(_sChat.CheckIgnoreSpeechBlocker(SPlayer, false, out var ignoring), Is.False);
+            Assert.That(_sChat.CheckIgnoreSpeechBlocker(SPlayer, false, InGameICChatType.Speak, out var ignoring), Is.False);
             Assert.That(ignoring, Is.EqualTo(MobCondition.Unconscious));
 
             var req = new InteractionRequirements { Required = MobCapability.Speak, Ignoring = ignoring };
@@ -318,9 +328,30 @@ public sealed class MobConditionTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             Assert.That(SEntMan.HasComponent<AllowNextCritSpeechComponent>(SPlayer), Is.False, "The grant was not spent.");
-            _sChat.CheckIgnoreSpeechBlocker(SPlayer, false, out var ignoring);
+            _sChat.CheckIgnoreSpeechBlocker(SPlayer, false, InGameICChatType.Speak, out var ignoring);
             Assert.That(ignoring, Is.EqualTo(MobCondition.None), "The grant forgave a second message.");
         });
+    }
+
+    [Test, Description("An emote sent before the force-said line arrives leaves the grant for the line.")]
+    public async Task EmoteKeepsForceSayGrant()
+    {
+        await SetMobState(MobState.Critical);
+
+        await Server.WaitPost(() =>
+        {
+            SEntMan.AddComponent<AllowNextCritSpeechComponent>(SPlayer).Timeout = STiming.CurTime + TimeSpan.FromMinutes(1);
+            _sChat.TrySendInGameICMessage(SPlayer, "giggles.", InGameICChatType.Emote, ChatTransmitRange.Normal);
+        });
+        await RunTicks(1);
+
+        Assert.That(SEntMan.HasComponent<AllowNextCritSpeechComponent>(SPlayer), "An emote spent the force-say grant.");
+
+        await Server.WaitPost(() =>
+            _sChat.TrySendInGameICMessage(SPlayer, "Ling in mai-", InGameICChatType.Speak, ChatTransmitRange.Normal));
+        await RunTicks(1);
+
+        Assert.That(SEntMan.HasComponent<AllowNextCritSpeechComponent>(SPlayer), Is.False, "Speech didn't spend the grant.");
     }
 
     [Test, Description("A muted mob is Silenced: it can't speak, but can do everything else.")]
@@ -410,6 +441,7 @@ public sealed class MobConditionTest : InteractionTest
                 Assert.That(SCan(MobCapability.Conscious), Is.False);
                 Assert.That(_sCapabilities.IsBlocked(SPlayer, MobCapability.StandUp), Is.True);
                 Assert.That(SEntMan.HasComponent<KnockedDownComponent>(SPlayer), "Falling asleep didn't knock the mob down.");
+                Assert.That(_sStanding.IsDown(SPlayer), "Falling asleep didn't lie the mob down.");
             });
         });
 
@@ -422,9 +454,66 @@ public sealed class MobConditionTest : InteractionTest
                 Assert.That(_sCapabilities.HasCondition(SPlayer, MobCondition.Unconscious), Is.False);
                 Assert.That(SCan(MobCapability.Speak), Is.True);
                 Assert.That(SEntMan.HasComponent<StunnedComponent>(SPlayer), Is.False, "Waking didn't unstun the mob.");
-                Assert.That(SEntMan.HasComponent<KnockedDownComponent>(SPlayer), Is.False, "Waking didn't stand the mob up.");
+                Assert.That(SEntMan.HasComponent<KnockedDownComponent>(SPlayer), Is.False, "Waking didn't end the knockdown.");
+                Assert.That(_sStanding.IsDown(SPlayer), Is.False, "Waking didn't stand the mob up.");
                 Assert.That(_sCapabilities.CanMove(SPlayer), Is.True);
             });
+        });
+    }
+
+    [Test, Description("A sleeper whose knockdown ends early stays lying until it wakes, then stands up.")]
+    public async Task WakeStandsUpWithoutKnockdown()
+    {
+        await Sleep(true);
+
+        // Losing gravity ends a knockdown.
+        await Server.WaitPost(() =>
+        {
+            var ev = new WeightlessnessChangedEvent(true);
+            SEntMan.EventBus.RaiseLocalEvent(SPlayer, ref ev);
+        });
+        await RunTicks(1);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<KnockedDownComponent>(SPlayer), Is.False, "The knockdown didn't end.");
+            Assert.That(_sStanding.IsDown(SPlayer), "The mob stood up in its sleep.");
+        });
+
+        await Sleep(false);
+        await Server.WaitAssertion(() => Assert.That(_sStanding.IsDown(SPlayer), Is.False, "Waking didn't stand the mob up."));
+    }
+
+    [Test, Description("A mob that can crawl still takes its time to stand up after waking.")]
+    public async Task WakingCrawlerStandsUpSlowly()
+    {
+        await AddGravity(); // a weightless mob stands up at once
+        await Server.WaitPost(() => SEntMan.EnsureComponent<CrawlerComponent>(SPlayer));
+        await Sleep(true);
+        await Sleep(false);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<KnockedDownComponent>(SPlayer), "Waking skipped the stand-up delay.");
+            Assert.That(_sStanding.IsDown(SPlayer), "Waking skipped the stand-up delay.");
+        });
+
+        await RunSeconds((float) SComp<CrawlerComponent>(SPlayer).StandTime.TotalSeconds + 1f);
+        await Server.WaitAssertion(() => Assert.That(_sStanding.IsDown(SPlayer), Is.False, "The mob never stood up."));
+    }
+
+    [Test, Description("Rejuvenating a sleeper wakes it and stands it up.")]
+    public async Task RejuvenateSleeperStandsUp()
+    {
+        await Sleep(true);
+
+        await Server.WaitPost(() => SEntMan.EventBus.RaiseLocalEvent(SPlayer, new RejuvenateEvent()));
+        await RunTicks(1);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<SleepingComponent>(SPlayer), Is.False, "Rejuvenating didn't wake the mob.");
+            Assert.That(_sStanding.IsDown(SPlayer), Is.False, "Rejuvenating didn't stand the mob up.");
         });
     }
 
@@ -480,7 +569,7 @@ public sealed class MobConditionTest : InteractionTest
             Assert.That(SCan(MobCapability.Speak), Is.False);
 
             SEntMan.AddComponent<AllowNextCritSpeechComponent>(SPlayer).Timeout = STiming.CurTime + TimeSpan.FromMinutes(1);
-            _sChat.CheckIgnoreSpeechBlocker(SPlayer, false, out var ignoring);
+            _sChat.CheckIgnoreSpeechBlocker(SPlayer, false, InGameICChatType.Speak, out var ignoring);
             var req = new InteractionRequirements { Required = MobCapability.Speak, Ignoring = ignoring };
             Assert.That(_sCapabilities.CanPerform(SPlayer, req), Is.True, "The force-said line was blocked.");
         });
@@ -529,6 +618,7 @@ public sealed class MobConditionTest : InteractionTest
 
             // Stun is still an independent cause, so forgiving restraint must not help on the client either.
             Assert.That(_cCapabilities.IsBlocked(CPlayer, MobCapability.Interact, MobCondition.Restrained), Is.True);
+            Assert.That(_cCapabilities.CanMove(CPlayer), Is.False);
         });
 
         await Stun(false);
@@ -538,7 +628,38 @@ public sealed class MobConditionTest : InteractionTest
         {
             Assert.That(_cCapabilities.IsBlocked(CPlayer, MobCapability.Interact), Is.True);
             Assert.That(_cCapabilities.IsBlocked(CPlayer, MobCapability.Interact, MobCondition.Restrained), Is.False);
+            Assert.That(_cCapabilities.CanMove(CPlayer), Is.True);
         });
+    }
+
+    [Test, Description("The client keeps the server's CanMove when a stun ends in the same state as another cause.")]
+    public async Task ClientKeepsServerCanMove([Values] bool uncuff)
+    {
+        // Being pulled stops a cuffed mob from moving, and so does the stun.
+        await Cuff();
+        await Stun(true);
+        await Server.WaitAssertion(() =>
+        {
+            var puller = SSpawnAtPosition("InteractionTestMob", SEntMan.GetCoordinates(PlayerCoords));
+            Assert.That(_sPulling.TryStartPull(puller, SPlayer), "Failed to pull the player.");
+        });
+        await RunTicks(5);
+        Assert.That(_sCapabilities.CanMove(SPlayer), Is.False);
+        Assert.That(_cCapabilities.CanMove(CPlayer), Is.False);
+
+        await Server.WaitPost(() =>
+        {
+            _sStatus.TryRemoveStatusEffect(SPlayer, SharedStunSystem.StunId);
+
+            if (uncuff)
+                SEntMan.DeleteEntity(_cuffs);
+            else
+                _sPulling.TryStopPull(SPlayer, SComp<PullableComponent>(SPlayer));
+        });
+        await RunTicks(5);
+
+        Assert.That(_sCapabilities.CanMove(SPlayer), Is.True, "The server didn't free the player.");
+        Assert.That(_cCapabilities.CanMove(CPlayer), Is.True, "The client overwrote the server's answer.");
     }
 
     private sealed class ConditionsChangedListenerSystem : TestListenerSystem<MobConditionsChangedEvent>;

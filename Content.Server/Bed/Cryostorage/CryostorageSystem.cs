@@ -113,7 +113,7 @@ public sealed partial class CryostorageSystem : SharedCryostorageSystem
 
         _container.TryRemoveFromContainer(entity.Value);
         _transform.SetCoordinates(entity.Value, Transform(attachedEntity).Coordinates);
-        _hands.PickupOrDrop(attachedEntity, entity.Value);
+        _hands.PickupOrDrop(attachedEntity, entity.Value, showPopup: true);
         UpdateCryostorageUIState(ent);
     }
 

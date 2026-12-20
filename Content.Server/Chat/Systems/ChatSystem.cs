@@ -173,7 +173,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         if (!CanSendInGame(message, shell, player))
             return;
 
-        ignoreActionBlocker = CheckIgnoreSpeechBlocker(source, ignoreActionBlocker, out var hookIgnoring);
+        ignoreActionBlocker = CheckIgnoreSpeechBlocker(source, ignoreActionBlocker, desiredType, out var hookIgnoring);
         ignoring |= hookIgnoring;
 
         // this method is a disaster

@@ -143,20 +143,23 @@ public sealed partial class ChatSystem
 
     public bool CheckIgnoreSpeechBlocker(EntityUid sender, bool ignoreBlocker)
     {
-        return CheckIgnoreSpeechBlocker(sender, ignoreBlocker, out _);
+        return CheckIgnoreSpeechBlocker(sender, ignoreBlocker, InGameICChatType.Speak, out _);
     }
 
     /// <summary>
     /// Asks whether the message about to be sent skips the speech check, or forgives some conditions in it.
     /// Raised once per message, so handlers may spend one-shot grants.
     /// </summary>
-    public bool CheckIgnoreSpeechBlocker(EntityUid sender, bool ignoreBlocker, out MobCondition ignoring)
+    public bool CheckIgnoreSpeechBlocker(EntityUid sender,
+        bool ignoreBlocker,
+        InGameICChatType chatType,
+        out MobCondition ignoring)
     {
         ignoring = MobCondition.None;
         if (ignoreBlocker)
             return ignoreBlocker;
 
-        var ev = new CheckIgnoreSpeechBlockerEvent(sender, ignoreBlocker);
+        var ev = new CheckIgnoreSpeechBlockerEvent(sender, ignoreBlocker, chatType);
         RaiseLocalEvent(sender, ev, true);
 
         ignoring = ev.Ignoring;

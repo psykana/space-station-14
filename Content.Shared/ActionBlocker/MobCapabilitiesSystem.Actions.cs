@@ -80,10 +80,18 @@ public sealed partial class MobCapabilitiesSystem
     /// <summary>
     /// Recomputes <see cref="CanMove"/>. Callers are sources of movement blocking whose state changed.
     /// </summary>
+    /// <remarks>
+    /// Does nothing while the client applies server state. The mover's own state carries the server's answer, and the
+    /// mob's other components may still hold old values, so recomputing could replace it with a wrong one (MOV-3).
+    /// </remarks>
     public bool UpdateCanMove(EntityUid uid, InputMoverComponent? mover = null)
     {
         if (!_moverQuery.Resolve(uid, ref mover, false))
             return false;
+
+        // A client-side entity has no server state to wait for.
+        if (_timing.ApplyingState && !IsClientSide(uid))
+            return mover.CanMove;
 
         var canMove = !IsBlocked(uid, MobCapability.Move);
         if (canMove)

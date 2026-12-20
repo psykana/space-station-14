@@ -359,7 +359,7 @@ public abstract partial class SharedStrippableSystem : EntitySystem
 
         RaiseLocalEvent(item, new DroppedEvent(user), true); // Gas tank internals etc.
 
-        _handsSystem.PickupOrDrop(user, item, animateUser: stealth, animate: !stealth);
+        _handsSystem.PickupOrDrop(user, item, animateUser: stealth, animate: !stealth, showPopup: true);
         // Entities that have never been mind-controlled (mannequins, unpossessed animals) don't need to alert admins.
         var impact = _mindSystem.TryGetLastMind(target, out _)
             ? LogImpact.High
@@ -578,7 +578,7 @@ public abstract partial class SharedStrippableSystem : EntitySystem
             return;
 
         _handsSystem.TryDrop(target, item, checkActionBlocker: false);
-        _handsSystem.PickupOrDrop(user, item, animateUser: stealth, animate: !stealth, handsComp: user.Comp);
+        _handsSystem.PickupOrDrop(user, item, animateUser: stealth, animate: !stealth, handsComp: user.Comp, showPopup: true);
         // Entities that have never been mind-controlled (mannequins, unpossessed animals) don't need to alert admins.
         var impact = _mindSystem.TryGetLastMind(target.Owner, out _)
             ? LogImpact.High

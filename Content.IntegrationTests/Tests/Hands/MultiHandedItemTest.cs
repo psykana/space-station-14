@@ -1,11 +1,17 @@
 #nullable enable
+using System.Linq;
+using Content.Client.Popups;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Item;
+using Content.Shared.Storage;
+using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Wieldable;
 using Content.Shared.Wieldable.Components;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 
 namespace Content.IntegrationTests.Tests.Hands;
 
@@ -482,5 +488,91 @@ public sealed class FourHandedItemTestFixture : BaseMultiHandedItemTest
         await SwapHands();
         await Drop();
         await AssertHandItems(4, 4, 0, 0);
+    }
+}
+
+/// <summary>
+/// A player whose own pickup is refused is told why; code acting on its own stays silent (CON-3).
+/// </summary>
+[TestOf(typeof(SharedHandsSystem))]
+public sealed class TwoHandedPickupPopupTestFixture : BaseMultiHandedItemTest
+{
+    private const string Bag = "MultiHandedTestBag";
+
+    [TestPrototypes]
+    private const string Prototypes = @$"
+- type: entity
+  id: {Bag}
+  components:
+  - type: Physics
+  - type: Storage
+    grid:
+    - 0,0,9,9
+    maxItemSize: Ginormous
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+";
+
+    protected override string PlayerPrototype => Dummy2;
+
+    [SidedDependency(Side.Client)] private readonly PopupSystem _cPopups = default!;
+    [SidedDependency(Side.Server)] private readonly SharedStorageSystem _sStorage = default!;
+
+    private int CountPopups(string message)
+    {
+        return _cPopups.CursorLabels.Count(label => label.Text == message);
+    }
+
+    private async Task<string> FillOneHandAndSpawnTwoHanded()
+    {
+        await SpawnTarget(Crowbar1);
+        await Pickup();
+        await SwapHands();
+        await AssertHandItems(2, 1, 1, 0);
+
+        await SpawnTarget(Crowbar2);
+
+        var message = string.Empty;
+        await Server.WaitPost(() =>
+            message = Loc.GetString("multi-handed-item-pick-up-fail", ("number", 1), ("item", STarget!.Value)));
+        return message;
+    }
+
+    [Test]
+    public async Task StoragePickupExplainsItself()
+    {
+        var message = await FillOneHandAndSpawnTwoHanded();
+
+        var bag = await Spawn(Bag);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(_sStorage.Insert(ToServer(bag), STarget!.Value, out _), "Failed to fill the bag.");
+            _sStorage.OpenStorageUI(ToServer(bag), SPlayer);
+        });
+        await RunTicks(5);
+        Assert.That(CountPopups(message), Is.Zero);
+
+        // Click the item in the storage window.
+        await Client.WaitPost(() =>
+            CEntMan.RaisePredictiveEvent(new StorageInteractWithItemEvent(Target!.Value, bag)));
+        await AssertHandItems(2, 1, 1, 0);
+
+        Assert.That(CountPopups(message), Is.EqualTo(1), "The player wasn't told why they couldn't take the item.");
+    }
+
+    [Test]
+    public async Task ProgrammaticPickupNoPopup()
+    {
+        var message = await FillOneHandAndSpawnTwoHanded();
+
+        await Server.WaitAssertion(() => Assert.That(SHands.TryPickupAnyHand(SPlayer, STarget!.Value), Is.False));
+        await RunTicks(5);
+
+        Assert.That(CountPopups(message), Is.Zero, "The player was told about a pickup they didn't ask for.");
     }
 }

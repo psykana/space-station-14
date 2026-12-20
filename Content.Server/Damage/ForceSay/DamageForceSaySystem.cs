@@ -39,10 +39,14 @@ public sealed partial class DamageForceSaySystem : EntitySystem
 
     /// <summary>
     /// The force-said line arrives as an ordinary chat message, so the grant forgives unconsciousness for whichever
-    /// message is sent next, then is spent.
+    /// spoken message is sent next, then is spent. Emotes leave it alone: an involuntary one, such as a cluwne's
+    /// giggle, could otherwise use it up before the line arrives.
     /// </summary>
     private void OnCheckIgnoreSpeech(EntityUid uid, AllowNextCritSpeechComponent component, CheckIgnoreSpeechBlockerEvent args)
     {
+        if (args.ChatType == InGameICChatType.Emote)
+            return;
+
         args.Ignoring |= MobCondition.Unconscious;
         RemCompDeferred<AllowNextCritSpeechComponent>(uid);
     }

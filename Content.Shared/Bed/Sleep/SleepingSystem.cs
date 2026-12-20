@@ -17,6 +17,7 @@ using Content.Shared.Rejuvenate;
 using Content.Shared.Slippery;
 using Content.Shared.Sound;
 using Content.Shared.Sound.Components;
+using Content.Shared.Standing;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Stunnable;
 using Content.Shared.Traits.Assorted;
@@ -39,6 +40,7 @@ public sealed partial class SleepingSystem : EntitySystem
     [Dependency] private SharedEmitSoundSystem _emitSound = default!;
     [Dependency] private StatusEffectsSystem _statusEffect = default!;
     [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private StandingStateSystem _standing = default!;
 
     public static readonly EntProtoId SleepActionId = "ActionSleep";
     public static readonly EntProtoId WakeActionId = "ActionWake";
@@ -140,6 +142,9 @@ public sealed partial class SleepingSystem : EntitySystem
 
         _stun.TryUnstun(ent.Owner);
         _stun.TryStanding(ent.Owner);
+
+        // If the knockdown ended during sleep, standing up was refused then and nothing else retries it.
+        _standing.Stand(ent.Owner);
 
         RemComp<SpamEmitSoundComponent>(ent);
     }

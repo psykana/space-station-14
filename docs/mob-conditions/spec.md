@@ -715,9 +715,16 @@ public sealed partial class MobCapabilityProfilePrototype : IPrototype
 - **CON-2. Only consumers show feedback.** Checks are side-effect free (API-5, RL-4). The consumer
   that knows a person tried to act shows the reason. Code acting on its own shows nothing. CON-3,
   CON-4 and SPK-5 fix the behaviour of particular consumers; every other consumer follows this rule.
-- **CON-3. Pickups.** `SharedHandsSystem.TryPickup` and `TryPickupAnyHand` take `showPopup`, which
-  defaults to false. Player-initiated paths pass true: clicking an item
-  (`SharedItemSystem.OnHandInteract`) and ejecting from an item slot (`ItemSlotsSystem.Eject`).
+- **CON-3. Pickups.** `SharedHandsSystem.TryPickup`, `TryPickupAnyHand` and `PickupOrDrop` take
+  `showPopup`, which defaults to false. A path on which a player asked for an existing item, or chose
+  one to receive, passes true:
+  - clicking an item in the world (`SharedItemSystem`) or in a bin (`BinSystem`);
+  - taking an item out of storage (`SharedStorageSystem`), with the smart-equip keys
+    (`SmartEquipSystem`) or out of cryostorage (`CryostorageSystem`);
+  - unequipping (`InventorySystem`, `ClothingSystem`) and stripping (`SharedStrippableSystem`);
+  - swapping an item in an item slot, pulling out an embedded projectile, and buying from a store.
+
+  Ejecting from an item slot shows the reason itself, before it ejects (`ItemSlotsSystem.TryEject`).
   `CanPickupToHand(…, showPopup)` shows the reason when asked.
 - **CON-4.** The activate key shows the `CanPerform` reason when an activation fails (in
   `SharedInteractionSystem.HandleActivateItemInWorld`). It is interaction feedback.

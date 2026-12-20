@@ -234,6 +234,7 @@ public abstract partial class SharedHandsSystem
     ///     Puts an item into any hand, preferring the active hand, or puts it on the floor.
     /// </summary>
     /// <param name="dropNear">If true, the item will be dropped near the owner of the hand if possible.</param>
+    /// <param name="showPopup">Whether to tell the user why the pickup was blocked. See <see cref="TryPickup"/>.</param>
     public void PickupOrDrop(
         EntityUid? uid,
         EntityUid entity,
@@ -242,11 +243,12 @@ public abstract partial class SharedHandsSystem
         bool animate = true,
         bool dropNear = false,
         HandsComponent? handsComp = null,
-        ItemComponent? item = null)
+        ItemComponent? item = null,
+        bool showPopup = false)
     {
         if (uid == null
             || !Resolve(uid.Value, ref handsComp, false)
-            || !TryPickupAnyHand(uid.Value, entity, checkActionBlocker, animateUser, animate, handsComp, item))
+            || !TryPickupAnyHand(uid.Value, entity, checkActionBlocker, animateUser, animate, handsComp, item, showPopup))
         {
             // TODO make this check upwards for any container, and parent to that.
             // Currently this just checks the direct parent, so items can still teleport through containers.

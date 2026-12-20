@@ -108,7 +108,7 @@ public sealed partial class ItemSlotsSystem
         foreach (var slot in slots)
         {
             if (slot.Item != null)
-                _handsSystem.TryPickupAnyHand(args.User, slot.Item.Value, handsComp: hands);
+                _handsSystem.TryPickupAnyHand(args.User, slot.Item.Value, handsComp: hands, showPopup: true);
 
             if (!Insert(ent, slot, args.Used, args.User, excludeUserAudio: true))
                 return;

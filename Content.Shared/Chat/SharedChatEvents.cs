@@ -47,6 +47,11 @@ public sealed class CheckIgnoreSpeechBlockerEvent : EntityEventArgs
     public EntityUid Sender;
 
     /// <summary>
+    /// What the message is being sent as. <see cref="Ignoring"/> has no effect on an emote.
+    /// </summary>
+    public InGameICChatType ChatType;
+
+    /// <summary>
     /// Skips every speech check for this message.
     /// </summary>
     public bool IgnoreBlocker;
@@ -57,10 +62,11 @@ public sealed class CheckIgnoreSpeechBlockerEvent : EntityEventArgs
     /// </summary>
     public MobCondition Ignoring;
 
-    public CheckIgnoreSpeechBlockerEvent(EntityUid sender, bool ignoreBlocker)
+    public CheckIgnoreSpeechBlockerEvent(EntityUid sender, bool ignoreBlocker, InGameICChatType chatType)
     {
         Sender = sender;
         IgnoreBlocker = ignoreBlocker;
+        ChatType = chatType;
     }
 }
 

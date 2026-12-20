@@ -305,13 +305,9 @@ public sealed partial class MobCapabilitiesSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnHandleState(Entity<MobCapabilitiesComponent> ent, ref AfterAutoHandleStateEvent args)
     {
+        // CanMove isn't recomputed here: it arrives with the mover's own state.
         var oldConditions = ent.Comp.Conditions;
-        var oldBlocked = ent.Comp.Blocked;
         Derive(ent.Comp);
-
-        // Producers may have recomputed CanMove earlier in this state application, against the stale cache.
-        if (((oldBlocked ^ ent.Comp.Blocked) & MobCapability.Move) != 0)
-            UpdateCanMove(ent);
 
         // Client consumers hear about server-driven changes too. Their handlers run while applying state, so a
         // Refresh from them does nothing (EV-2).
