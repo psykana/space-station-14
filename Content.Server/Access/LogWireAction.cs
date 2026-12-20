@@ -1,8 +1,7 @@
+using Content.Server.Access.Systems;
 using Content.Server.Wires;
 using Content.Shared.Access;
 using Content.Shared.Access.Components;
-using Content.Shared.Access.Systems;
-using Content.Shared.Emag.Components;
 using Content.Shared.Wires;
 
 namespace Content.Server.Access;
@@ -18,11 +17,11 @@ public sealed partial class LogWireAction : ComponentWireAction<AccessReaderComp
     [DataField]
     public LocId PulseLog = "log-wire-pulse-access-log";
 
-    private AccessReaderSystem _access = default!;
+    private AccessReaderLogSystem _log = default!;
 
     public override StatusLightState? GetLightState(Wire wire, AccessReaderComponent comp)
     {
-        return comp.LoggingDisabled ? StatusLightState.Off : StatusLightState.On;
+        return _log.IsLoggingDisabled(wire.Owner) ? StatusLightState.Off : StatusLightState.On;
     }
 
     public override object StatusKey => LogWireActionKey.Status;
@@ -31,27 +30,27 @@ public sealed partial class LogWireAction : ComponentWireAction<AccessReaderComp
     {
         base.Initialize();
 
-        _access = EntityManager.System<AccessReaderSystem>();
+        _log = EntityManager.System<AccessReaderLogSystem>();
     }
 
     public override bool Cut(EntityUid user, Wire wire, AccessReaderComponent comp)
     {
         WiresSystem.TryCancelWireAction(wire.Owner, PulseTimeoutKey.Key);
-        EntityManager.System<AccessReaderSystem>().SetLoggingActive((wire.Owner, comp), false);
+        _log.SetLoggingActive(wire.Owner, false);
 
         return true;
     }
 
     public override bool Mend(EntityUid user, Wire wire, AccessReaderComponent comp)
     {
-        EntityManager.System<AccessReaderSystem>().SetLoggingActive((wire.Owner, comp), true);
+        _log.SetLoggingActive(wire.Owner, true);
         return true;
     }
 
     public override void Pulse(EntityUid user, Wire wire, AccessReaderComponent comp)
     {
-        _access.LogAccess((wire.Owner, comp), Loc.GetString(PulseLog));
-        EntityManager.System<AccessReaderSystem>().SetLoggingActive((wire.Owner, comp), false);
+        _log.LogAccess(wire.Owner, Loc.GetString(PulseLog));
+        _log.SetLoggingActive(wire.Owner, false);
         WiresSystem.StartWireAction(wire.Owner, PulseTimeout, PulseTimeoutKey.Key, new TimedWireEvent(AwaitPulseCancel, wire));
     }
 
@@ -63,8 +62,8 @@ public sealed partial class LogWireAction : ComponentWireAction<AccessReaderComp
 
     private void AwaitPulseCancel(Wire wire)
     {
-        if (!wire.IsCut && EntityManager.TryGetComponent<AccessReaderComponent>(wire.Owner, out var comp))
-            EntityManager.System<AccessReaderSystem>().SetLoggingActive((wire.Owner, comp), true);
+        if (!wire.IsCut && EntityManager.HasComponent<AccessReaderComponent>(wire.Owner))
+            _log.SetLoggingActive(wire.Owner, true);
     }
 
     private enum PulseTimeoutKey : byte

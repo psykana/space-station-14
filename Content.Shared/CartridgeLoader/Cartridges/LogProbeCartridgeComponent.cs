@@ -7,7 +7,7 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Shared.CartridgeLoader.Cartridges;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
-[Access(typeof(LogProbeCartridgeSystem))]
+[Access(typeof(SharedLogProbeCartridgeSystem))]
 public sealed partial class LogProbeCartridgeComponent : Component
 {
     /// <summary>

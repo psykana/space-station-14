@@ -5,39 +5,28 @@ using Content.Shared.Access.Components;
 using Content.Shared.DeviceLinking.Events;
 using Content.Shared.Emag.Systems;
 using Content.Shared.Examine;
-using Content.Shared.GameTicking;
 using Content.Shared.Hands.EntitySystems;
-using Content.Shared.IdentityManagement;
 using Content.Shared.Inventory;
 using Content.Shared.Localizations;
 using Content.Shared.Lock;
-using Content.Shared.NameIdentifier;
 using Content.Shared.PDA;
 using Content.Shared.StationRecords;
 using Content.Shared.StationRecords.Components;
 using Content.Shared.StationRecords.Systems;
-using Content.Shared.Tag;
 using Robust.Shared.Containers;
 using Robust.Shared.Collections;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Timing;
 
 namespace Content.Shared.Access.Systems;
 
 public sealed partial class AccessReaderSystem : EntitySystem
 {
     [Dependency] private InventorySystem _inventorySystem = default!;
-    [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private EmagSystem _emag = default!;
-    [Dependency] private TagSystem _tag = default!;
-    [Dependency] private GameTicker _gameTicker = default!;
     [Dependency] private SharedHandsSystem _handsSystem = default!;
     [Dependency] private SharedContainerSystem _containerSystem = default!;
     [Dependency] private StationRecordsSystem _recordsSystem = default!;
-    [Dependency] private IdentitySystem _identity = default!;
-
-    private static readonly ProtoId<TagPrototype> PreventAccessLoggingTag = "PreventAccessLogging";
 
     public override void Initialize()
     {
@@ -117,9 +106,7 @@ public sealed partial class AccessReaderSystem : EntitySystem
             component.DenyTags,
             component.AccessLists,
             component.AccessListsOriginal,
-            _recordsSystem.Convert(component.AccessKeys),
-            component.AccessLog,
-            component.AccessLogLimit);
+            _recordsSystem.Convert(component.AccessKeys));
     }
 
     private void OnHandleState(EntityUid uid, AccessReaderComponent component, ref ComponentHandleState args)
@@ -140,8 +127,6 @@ public sealed partial class AccessReaderSystem : EntitySystem
         component.AccessLists = new(state.AccessLists);
         component.AccessListsOriginal = state.AccessListsOriginal == null ? null : new(state.AccessListsOriginal);
         component.DenyTags = new(state.DenyTags);
-        component.AccessLog = new(state.AccessLog);
-        component.AccessLogLimit = state.AccessLogLimit;
     }
 
     private void OnLinkAttempt(EntityUid uid, AccessReaderComponent component, ref LinkAttemptEvent args)
@@ -169,8 +154,10 @@ public sealed partial class AccessReaderSystem : EntitySystem
         args.Repeatable = true;
         args.Handled = true;
         accessReader.Value.Comp.AccessLists.Clear();
-        accessReader.Value.Comp.AccessLog.Clear();
         Dirty(uid, reader);
+
+        var ev = new AccessReaderEmaggedEvent();
+        RaiseLocalEvent(accessReader.Value.Owner, ref ev);
     }
 
     private void OnConfigurationAttempt(Entity<AccessReaderComponent> ent, ref AccessReaderConfigurationAttemptEvent args)
@@ -218,8 +205,8 @@ public sealed partial class AccessReaderSystem : EntitySystem
         if (!IsAllowed(access, stationKeys, target, reader))
             return false;
 
-        if (!_tag.HasTag(user, PreventAccessLoggingTag))
-            LogAccess((target, reader), user);
+        var ev = new AccessReaderAccessedEvent(user);
+        RaiseLocalEvent(target, ref ev);
 
         return true;
     }
@@ -834,17 +821,6 @@ public sealed partial class AccessReaderSystem : EntitySystem
     }
 
     /// <summary>
-    /// Enables/disables the logging of access attempts on an access reader entity.
-    /// </summary>
-    /// <param name="ent">The access reader entity.</param>
-    /// <param name="enabled">Enable/disable logging.</param>
-    public void SetLoggingActive(Entity<AccessReaderComponent> ent, bool enabled)
-    {
-        ent.Comp.LoggingDisabled = !enabled;
-        Dirty(ent);
-    }
-
-    /// <summary>
     /// Searches an entity's hand and ID slot for any contained items.
     /// </summary>
     /// <param name="uid">The entity being searched.</param>
@@ -904,49 +880,6 @@ public sealed partial class AccessReaderSystem : EntitySystem
 
         key = null;
         return false;
-    }
-
-    /// <summary>
-    /// Logs an access for a specific entity.
-    /// </summary>
-    /// <param name="ent">The reader to log the access on</param>
-    /// <param name="accessor">The accessor to log</param>
-    public void LogAccess(Entity<AccessReaderComponent> ent, EntityUid accessor)
-    {
-        if (IsPaused(ent) || ent.Comp.LoggingDisabled)
-            return;
-
-        string? name = null;
-        if (TryComp<NameIdentifierComponent>(accessor, out var nameIdentifier))
-            name = nameIdentifier.FullIdentifier;
-
-        // TODO pass the ID card on IsAllowed() instead of using this expensive method
-        // Set name if the accessor has a card and that card has a name and allows itself to be recorded
-        name = _identity.GetIdentityShortInfo(accessor, ent, true) ?? name;
-
-        LogAccess(ent, name ?? Loc.GetString("access-reader-unknown-id"));
-    }
-
-    /// <summary>
-    /// Logs an access with a predetermined name
-    /// </summary>
-    /// <param name="ent">The reader to log the access on</param>
-    /// <param name="name">The name to log as</param>
-    public void LogAccess(Entity<AccessReaderComponent> ent, string name, TimeSpan? accessTime = null, bool force = false)
-    {
-        if (!force)
-        {
-            if (IsPaused(ent) || ent.Comp.LoggingDisabled)
-                return;
-
-            if (ent.Comp.AccessLog.Count >= ent.Comp.AccessLogLimit)
-                ent.Comp.AccessLog.Dequeue();
-        }
-
-        var stationTime = accessTime ?? _gameTiming.CurTime.Subtract(_gameTicker.RoundStartTimeSpan);
-        ent.Comp.AccessLog.Enqueue(new AccessRecord(stationTime, name));
-
-        Dirty(ent);
     }
 
     private List<string> GetLocalizedAccessNames(List<HashSet<ProtoId<AccessLevelPrototype>>> accessLists)

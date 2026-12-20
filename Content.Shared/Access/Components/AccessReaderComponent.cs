@@ -62,25 +62,6 @@ public sealed partial class AccessReaderComponent : Component
     public string? ContainerAccessProvider;
 
     /// <summary>
-    /// A list of past authentications.
-    /// </summary>
-    [DataField]
-    public Queue<AccessRecord> AccessLog = new();
-
-    /// <summary>
-    /// A limit on the max size of <see cref="AccessLog"/>
-    /// </summary>
-    [DataField]
-    public int AccessLogLimit = 20;
-
-    /// <summary>
-    /// If true logging on successful access uses will be disabled.
-    /// Can be set by LOG wire.
-    /// </summary>
-    [DataField]
-    public bool LoggingDisabled;
-
-    /// <summary>
     /// Whether or not emag interactions have an effect on this.
     /// </summary>
     [DataField]
@@ -97,18 +78,6 @@ public sealed partial class AccessReaderComponent : Component
     public LocId ExaminationText = "access-reader-examination";
 }
 
-[DataDefinition, Serializable, NetSerializable]
-public readonly partial record struct AccessRecord(
-    [property: DataField, ViewVariables(VVAccess.ReadWrite)]
-    TimeSpan AccessTime,
-    [property: DataField, ViewVariables(VVAccess.ReadWrite)]
-    string Accessor)
-{
-    public AccessRecord() : this(TimeSpan.Zero, string.Empty)
-    {
-    }
-}
-
 [Serializable, NetSerializable]
 public sealed class AccessReaderComponentState : ComponentState
 {
@@ -117,25 +86,19 @@ public sealed class AccessReaderComponentState : ComponentState
     public List<HashSet<ProtoId<AccessLevelPrototype>>> AccessLists;
     public List<HashSet<ProtoId<AccessLevelPrototype>>>? AccessListsOriginal;
     public List<(NetEntity, uint)> AccessKeys;
-    public Queue<AccessRecord> AccessLog;
-    public int AccessLogLimit;
 
     public AccessReaderComponentState(
         bool enabled,
         HashSet<ProtoId<AccessLevelPrototype>> denyTags,
         List<HashSet<ProtoId<AccessLevelPrototype>>> accessLists,
         List<HashSet<ProtoId<AccessLevelPrototype>>>? accessListsOriginal,
-        List<(NetEntity, uint)> accessKeys,
-        Queue<AccessRecord> accessLog,
-        int accessLogLimit)
+        List<(NetEntity, uint)> accessKeys)
     {
         Enabled = enabled;
         DenyTags = denyTags;
         AccessLists = accessLists;
         AccessListsOriginal = accessListsOriginal;
         AccessKeys = accessKeys;
-        AccessLog = accessLog;
-        AccessLogLimit = accessLogLimit;
     }
 }
 
@@ -148,3 +111,15 @@ public sealed class AccessReaderConfigurationChangedEvent : EntityEventArgs;
 /// Raised before the settings on the access reader are changed. Can be cancelled.
 /// </summary>
 public sealed class AccessReaderConfigurationAttemptEvent : CancellableEntityEventArgs;
+
+/// <summary>
+/// Raised on an access reader when a user is granted access through it.
+/// </summary>
+[ByRefEvent]
+public readonly record struct AccessReaderAccessedEvent(EntityUid User);
+
+/// <summary>
+/// Raised on an access reader after an emag has cleared its access lists.
+/// </summary>
+[ByRefEvent]
+public readonly record struct AccessReaderEmaggedEvent;

@@ -1,19 +1,15 @@
-using Content.Shared.Access.Components;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.Hands.EntitySystems;
-using Content.Shared.Interaction;
 using Content.Shared.Labels.EntitySystems;
 using Content.Shared.Paper;
-using Content.Shared.Popups;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Timing;
 using System.Text;
-using Robust.Shared.Audio;
 
 namespace Content.Shared.CartridgeLoader.Cartridges;
 
-public sealed partial class LogProbeCartridgeSystem : EntitySystem
+public abstract partial class SharedLogProbeCartridgeSystem : EntitySystem
 {
     [Dependency] private CartridgeLoaderSystem _cartridge = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -21,62 +17,31 @@ public sealed partial class LogProbeCartridgeSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private LabelSystem _label = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private PaperSystem _paper = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<LogProbeCartridgeComponent, CartridgeUiReadyEvent>(OnUiReady);
-        SubscribeLocalEvent<LogProbeCartridgeComponent, CartridgeRelayedEvent<AfterInteractEvent>>(AfterInteract);
-        SubscribeLocalEvent<LogProbeCartridgeComponent, CartridgeMessageEvent>(OnMessage);
-    }
-
     /// <summary>
-    /// Updates the program's list of logs with those from the device.
+    /// Replaces the program's list of logs with those scanned from a device.
     /// </summary>
-    private void AfterInteract(Entity<LogProbeCartridgeComponent> ent, ref CartridgeRelayedEvent<AfterInteractEvent> args)
+    protected void SetScannedLogs(Entity<LogProbeCartridgeComponent> ent, EntityUid loaderUid, string entityName, List<PulledAccessLog> logs)
     {
-        if (args.Args.Handled || !args.Args.CanReach || args.Args.Target is not { } target)
-            return;
-
-        if (!TryComp(target, out AccessReaderComponent? accessReaderComponent))
-            return;
-
-        //Play scanning sound with slightly randomized pitch
-        _audio.PlayPredicted(ent.Comp.SoundScan, target, args.Args.User);
-        _popup.PopupCursor(Loc.GetString("log-probe-scan", ("device", target)), args.Args.User);
-
-        ent.Comp.EntityName = Name(target);
-        ent.Comp.PulledAccessLogs.Clear();
-
-        foreach (var accessRecord in accessReaderComponent.AccessLog)
-        {
-            var log = new PulledAccessLog(
-                accessRecord.AccessTime,
-                accessRecord.Accessor
-            );
-
-            ent.Comp.PulledAccessLogs.Add(log);
-        }
-
-        // Reverse the list so the oldest is at the bottom
-        ent.Comp.PulledAccessLogs.Reverse();
+        ent.Comp.EntityName = entityName;
+        ent.Comp.PulledAccessLogs = logs;
 
         Dirty(ent);
-        UpdateUiState(ent, args.Loader);
+        UpdateUiState(ent, loaderUid);
     }
 
     /// <summary>
     /// This gets called when the ui fragment needs to be updated for the first time after activating
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnUiReady(Entity<LogProbeCartridgeComponent> ent, ref CartridgeUiReadyEvent args)
     {
         UpdateUiState(ent, args.Loader);
     }
 
+    [SubscribeLocalEvent]
     private void OnMessage(Entity<LogProbeCartridgeComponent> ent, ref CartridgeMessageEvent args)
     {
         if (args is LogProbePrintMessage cast)
