@@ -74,30 +74,37 @@ of them. Each half is common:
 
 ## 5. What it costs
 
-Measured with a throwaway benchmark (Release build, .NET 10, real `MobHuman` entities, each checking an item
-of its own). One operation is 200 checks, a busy server's worth for one tick. A tick lasts 33,333 µs, and the
-limit set beforehand was 1% of it, 333 µs. The benchmark isn't in the repository.
+Rounds reach 80 players and more, so the benchmark makes one tick's checks for 100 `MobHuman` entities. Each
+is checked twice: once as a running do-after would, and once as turning in combat mode would. The processor's
+cache is cleared before every tick, because the rest of the game uses it in between. A tick lasts 33,333 µs,
+and the limit set beforehand was 1% of it, 333 µs.
 
-| 200 checks | Plain human | With three status effects | Cuffed and stunned |
+| 100 busy humans, one tick | Plain | Three status effects each | All cuffed and stunned |
 |---|---|---|---|
-| Today: three events | 9 µs | 9 µs | 9 µs |
-| Previous spec: stored conditions | 3 µs | 3 µs | 1 µs |
-| **This spec: live** | **13 µs** | **33 µs** | **26 µs** |
-| This spec, asking for the reason | 14 µs | 37 µs | 60 µs |
-| *For scale: the range check a do-after makes anyway* | *2,131 µs* | *1,938 µs* | *1,997 µs* |
+| `ActionBlockerSystem` | 27 µs | 27 µs | 29 µs |
+| **`MobCapabilitiesSystem`** | **50 µs** | **76 µs** | **84 µs** |
+| Share of the tick | 0.15% | 0.23% | 0.25% |
 
-- **Live is slower than both alternatives:** 1.4 times today's cost on a plain human and 3.7 times with
-  three effects. Storing conditions would be 4 to 30 times cheaper than live.
-- **It doesn't matter at this size.** The worst case that had to pass is 0.1% of a tick, ten times under the
-  limit. A do-after's own range check costs about 60 times more.
+Measured on the finished code: Release build, .NET 10, Ryzen 7 7800X3D. The old system is deleted, so its row
+comes from a copy of its events and handlers. The benchmark isn't in the repository, and nobody has measured
+a live round.
+
+- **It costs 2 to 3 times what the old system did.** The worst case is still a quarter of the limit. At
+  0.4 µs a check, the limit allows about 800 checks per tick.
+- **A do-after's own range check costs far more**, about 9 µs each time.
 - **The cost comes from handlers, not events.** One event reaches every source on the mob, including those
   the act doesn't care about, and is passed on to each status effect.
-- **If effects ever become the cost**, the relay can skip acts no effect blocks. That measured 24 µs instead
-  of 33. It isn't needed now.
+- **Asking for the reason costs more only when something blocks**, because the text is looked up then. That
+  about doubles the check on a mob that is cuffed and stunned.
+- **Storing conditions would be faster.** With a warm cache, a prototype of the previous spec took 1 to 3 µs
+  for 200 checks. This code takes 18 to 34 µs in the same test.
+- **If effects ever become the cost**, the relay can skip acts no effect blocks. In the prototype, that cut
+  the case with three effects by about a quarter. It isn't needed now.
 
-These checks run once per click, message or attack. Every tick, they run once for each active do-after,
-pilot and turning combatant. While you drag something, they run four times a second for each entity near the
-cursor. All of these ask live today.
+**How often it runs.** Most checks run once per click, message, attack or menu. Every tick, the server runs
+one for each active do-after, pilot and turning combatant. Walking adds none, because `CanMove` is stored.
+While you drag something, the client runs one four times a second for each entity near the cursor. All of
+these asked live before, too.
 
 ## 6. What we lose
 
