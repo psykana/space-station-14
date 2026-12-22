@@ -31,11 +31,8 @@ public abstract partial class SharedGhostSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<GhostComponent, UseAttemptEvent>(OnAttempt);
         SubscribeLocalEvent<GhostComponent, InteractionAttemptEvent>(OnAttemptInteract);
         SubscribeLocalEvent<GhostComponent, EmoteAttemptEvent>(OnAttempt);
-        SubscribeLocalEvent<GhostComponent, DropAttemptEvent>(OnAttempt);
-        SubscribeLocalEvent<GhostComponent, PickupAttemptEvent>(OnAttempt);
         SubscribeLocalEvent<GhostComponent, ExaminedEvent>(OnGhostExamine);
     }
 

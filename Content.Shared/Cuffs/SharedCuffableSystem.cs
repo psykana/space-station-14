@@ -68,10 +68,7 @@ public abstract partial class SharedCuffableSystem : EntitySystem
         base.Initialize();
         InitializeRelay();
 
-        SubscribeLocalEvent<CuffableComponent, DropAttemptEvent>(CheckAct);
-        SubscribeLocalEvent<CuffableComponent, PickupAttemptEvent>(CheckAct);
         SubscribeLocalEvent<CuffableComponent, AttackAttemptEvent>(CheckAct);
-        SubscribeLocalEvent<CuffableComponent, UseAttemptEvent>(CheckAct);
     }
 
     [SubscribeLocalEvent]

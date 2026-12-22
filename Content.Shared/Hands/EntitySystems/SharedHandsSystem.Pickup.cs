@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Database;
 using Content.Shared.Hands.Components;
 using Content.Shared.Item;
@@ -159,6 +160,24 @@ public abstract partial class SharedHandsSystem
     }
 
     /// <summary>
+    /// Checks whether a user is able to pick up an item, but not whether they have a hand for it.
+    /// </summary>
+    /// <param name="showPopup">Tells the user why they can't, unless it is because of their own condition.</param>
+    public bool CanPickup(EntityUid user, EntityUid item, bool showPopup = false)
+    {
+        if (!showPopup)
+            return _capabilities.CanPerform(user, MobCapability.Pickup, item);
+
+        if (_capabilities.CanPerform(user, MobCapability.Pickup, out var reason, item))
+            return true;
+
+        if (reason != null && !_capabilities.IsBlockedByCondition(user, MobCapability.Pickup))
+            _popup.PopupCursor(reason, user);
+
+        return false;
+    }
+
+    /// <summary>
     /// Checks whether a given item will fit into the user's first free hand.
     /// Unless otherwise specified, this will also check the general CanPickup action blocker.
     /// </summary>
@@ -198,7 +217,7 @@ public abstract partial class SharedHandsSystem
         if (TryComp(entity, out PhysicsComponent? physics) && physics.BodyType == BodyType.Static)
             return false;
 
-        if (checkActionBlocker && !_actionBlocker.CanPickup(uid, entity, showPopup))
+        if (checkActionBlocker && !CanPickup(uid, entity, showPopup))
             return false;
 
         if (!CheckWhitelists((uid, handsComp), handId, entity))
@@ -251,7 +270,7 @@ public abstract partial class SharedHandsSystem
     /// <summary>
     /// Small helper function meant as a last step before <see cref="DoPickup"/>
     /// is called. Used to run a cancelable before pickup event that can have
-    /// side effects, unlike the side effect free <see cref="GettingPickedUpAttemptEvent"/>.
+    /// side effects, unlike the side effect free <see cref="MobActionTargetAttemptEvent"/>.
     /// </summary>
     private bool BeforeDoPickup(Entity<HandsComponent?> user, EntityUid item)
     {

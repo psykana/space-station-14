@@ -185,7 +185,7 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
             }),
             new("ghost", MobCondition.Incorporeal, MobCapability.None, Add<GhostComponent>),
             new("admin ghost", MobCondition.None, MobCapability.None, uid => Add<GhostComponent>(uid, c => c.CanGhostInteract = true)),
-            new("frozen", Helpless, MobCapability.None, Add<AdminFrozenComponent>) { NewlyBlocked = MobCapability.Drop },
+            new("frozen", Helpless, MobCapability.None, Add<AdminFrozenComponent>),
             new("puppet", Helpless, MobCapability.Emote, Add<VentriloquistPuppetComponent>)
             {
                 NewlyBlocked = MobCapability.Attack,
@@ -215,11 +215,8 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
             {
                 _frozen.FreezeAndMute(uid);
                 return null;
-            }) { NewlyBlocked = MobCapability.Drop },
-            new("in disposals", MobCondition.None, Hands | MobCapability.Attack, Add<BeingDisposedComponent>)
-            {
-                NewlyBlocked = Hands & ~MobCapability.Interact,
-            },
+            }),
+            new("in disposals", MobCondition.None, Hands | MobCapability.Attack, Add<BeingDisposedComponent>),
             new("on a kitchen spike", MobCondition.None,
                 MobCapability.UseHeld | MobCapability.Pickup | MobCapability.Drop | MobCapability.Throw | MobCapability.Attack | MobCapability.ChangeDirection,
                 Add<KitchenSpikeHookedComponent>),
@@ -506,7 +503,7 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
                 foreach (var test in GetCases())
                 {
                     var (uid, target) = Spawn(test);
-                    Compare(test, _blocker, _capabilities, uid, target, target ?? SpawnHere(TestItem));
+                    Compare(test, _blocker, _capabilities, uid, target);
                     test.End?.Invoke(uid);
                 }
             }
@@ -517,18 +514,16 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
         await Client.WaitAssertion(() =>
         {
             var test = new Case("replay spectator", Helpless, MobCapability.None, _ => null);
-            var item = CSpawnAtPosition(TestItem, CEntMan.GetCoordinates(PlayerCoords));
             var uid = CSpawnAtPosition(TestMob, CEntMan.GetCoordinates(PlayerCoords));
             CEntMan.AddComponent<ReplaySpectatorComponent>(uid);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(_cCapabilities.GetConditions(uid), Is.EqualTo(test.Adds));
-                Compare(test, _cBlocker, _cCapabilities, uid, null, item);
+                Compare(test, _cBlocker, _cCapabilities, uid, null);
             }
 
             CEntMan.DeleteEntity(uid);
-            CEntMan.DeleteEntity(item);
         });
     }
 
@@ -536,14 +531,10 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
         ActionBlockerSystem before,
         MobCapabilitiesSystem now,
         EntityUid uid,
-        EntityUid? target,
-        EntityUid item)
+        EntityUid? target)
     {
         Same(MobCapability.Interact, before.CanInteract(uid, target), now.CanPerform(uid, MobCapability.Interact, target));
         Same(MobCapability.Conscious, before.CanConsciouslyPerformAction(uid), now.CanPerform(uid, MobCapability.Conscious));
-        Same(MobCapability.UseHeld, before.CanUseHeldEntity(uid, item), now.CanPerform(uid, MobCapability.UseHeld, used: item));
-        Same(MobCapability.Pickup, before.CanPickup(uid, item), now.CanPerform(uid, MobCapability.Pickup, item));
-        Same(MobCapability.Drop, before.CanDrop(uid), now.CanPerform(uid, MobCapability.Drop));
         Same(MobCapability.Attack, before.CanAttack(uid, target), now.CanPerform(uid, MobCapability.Attack, target));
         Same(MobCapability.Disarm,
             before.CanAttack(uid, target, disarm: true),

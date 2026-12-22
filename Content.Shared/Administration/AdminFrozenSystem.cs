@@ -20,8 +20,6 @@ public sealed partial class AdminFrozenSystem : EntitySystem
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<AdminFrozenComponent, UseAttemptEvent>(OnAttempt);
-        SubscribeLocalEvent<AdminFrozenComponent, PickupAttemptEvent>(OnAttempt);
         SubscribeLocalEvent<AdminFrozenComponent, InteractionAttemptEvent>(OnInteractAttempt);
         SubscribeLocalEvent<AdminFrozenComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<AdminFrozenComponent, ComponentShutdown>(OnShutdown);

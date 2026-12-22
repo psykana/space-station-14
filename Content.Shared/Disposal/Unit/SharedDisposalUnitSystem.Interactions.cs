@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Body;
 using Content.Shared.Containers;
 using Content.Shared.Database;
@@ -54,7 +55,7 @@ public abstract partial class SharedDisposalUnitSystem
         if (!args.CanAccess || !args.CanInteract || args.Hands == null || args.Using == null)
             return;
 
-        if (!_actionBlocker.CanDrop(args.User))
+        if (!_capabilities.CanPerform(args.User, MobCapability.Drop, used: args.Using))
             return;
 
         if (ent.Comp.Container == null || !_container.CanInsert(args.Using.Value, ent.Comp.Container))

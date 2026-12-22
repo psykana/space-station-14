@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Database;
 using Content.Shared.Hands.Components;
 using Content.Shared.Interaction;
@@ -83,7 +84,7 @@ public abstract partial class SharedHandsSystem
         if (!ContainerSystem.CanRemove(held, container))
             return false;
 
-        if (checkActionBlocker && !_actionBlocker.CanDrop(uid))
+        if (checkActionBlocker && !_capabilities.CanPerform(uid, MobCapability.Drop, used: held))
             return false;
 
         return true;

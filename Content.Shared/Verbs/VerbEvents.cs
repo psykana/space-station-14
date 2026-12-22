@@ -130,8 +130,7 @@ namespace Content.Shared.Verbs
         ///     The entity currently being held by the active hand.
         /// </summary>
         /// <remarks>
-        ///     This is only ever not null when <see cref="ActionBlockerSystem.CanUseHeldEntity(EntityUid)"/> is true and the user
-        ///     has hands.
+        ///     This is only ever not null when the user has hands and is capable of <see cref="MobCapability.UseHeld"/>.
         /// </remarks>
         public readonly EntityUid? Using;
 

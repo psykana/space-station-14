@@ -75,7 +75,7 @@ public sealed partial class ItemSlotsSystem
 
         item = slot.Item;
 
-        if (user != null && item != null && !_actionBlockerSystem.CanPickup(user.Value, item.Value, showPopup: true))
+        if (user != null && item != null && !_handsSystem.CanPickup(user.Value, item.Value, showPopup: true))
             return false;
 
         return Eject(uid, slot, item!.Value, user, excludeUserAudio);

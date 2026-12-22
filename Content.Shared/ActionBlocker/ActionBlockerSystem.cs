@@ -66,8 +66,7 @@ namespace Content.Shared.ActionBlocker
         /// <remarks>
         ///     If this is a generic interaction without a target (e.g., stop-drop-and-roll when burning), the target
         ///     may be null. Note that this is checked by <see cref="SharedInteractionSystem"/>. In the majority of
-        ///     cases, systems that provide interactions will not need to check this themselves, though they may need to
-        ///     check other blockers like <see cref="CanPickup(EntityUid)"/>
+        ///     cases, systems that provide interactions will not need to check this themselves.
         /// </remarks>
         /// <returns></returns>
         public bool CanInteract(EntityUid user, EntityUid? target)
@@ -89,29 +88,6 @@ namespace Content.Shared.ActionBlocker
 
             return !targetEv.Cancelled;
         }
-
-        /// <summary>
-        ///     Can a user utilize the entity that they are currently holding in their hands.
-        /// </summary>>
-        /// <remarks>
-        ///     This event is automatically checked by <see cref="SharedInteractionSystem"/> for any interactions that
-        ///     involve using a held entity. In the majority of cases, systems that provide interactions will not need
-        ///     to check this themselves.
-        /// </remarks>
-        public bool CanUseHeldEntity(EntityUid user, EntityUid used)
-        {
-            var useEv = new UseAttemptEvent(user, used);
-            RaiseLocalEvent(user, useEv);
-
-            if (useEv.Cancelled)
-                return false;
-
-            var usedEv = new GettingUsedAttemptEvent(user);
-            RaiseLocalEvent(used, usedEv);
-
-            return !usedEv.Cancelled;
-        }
-
 
         /// <summary>
         /// Whether a user conscious to perform an action.
@@ -139,34 +115,6 @@ namespace Content.Shared.ActionBlocker
             RaiseLocalEvent(uid, ev, true);
 
             return !ev.Cancelled;
-        }
-
-        public bool CanDrop(EntityUid uid)
-        {
-            var ev = new DropAttemptEvent();
-            RaiseLocalEvent(uid, ev);
-
-            return !ev.Cancelled;
-        }
-
-        /// <summary>
-        /// Whether a user can pickup the given item.
-        /// </summary>
-        /// <param name="user">The mob trying to pick up the item.</param>
-        /// <param name="item">The item being picked up.</param>
-        /// <param name="showPopup">Whether or not to show a popup to the player telling them why the attempt failed.</param>
-        public bool CanPickup(EntityUid user, EntityUid item, bool showPopup = false)
-        {
-            var userEv = new PickupAttemptEvent(user, item, showPopup);
-            RaiseLocalEvent(user, userEv);
-
-            if (userEv.Cancelled)
-                return false;
-
-            var itemEv = new GettingPickedUpAttemptEvent(user, item, showPopup);
-            RaiseLocalEvent(item, itemEv);
-
-            return !itemEv.Cancelled;
         }
 
         public bool CanEmote(EntityUid uid)

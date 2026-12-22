@@ -66,6 +66,15 @@ public sealed partial class MobCapabilitiesSystem : EntitySystem
     }
 
     /// <summary>
+    /// Whether an act fails because of the user's condition. For consumers that don't explain those,
+    /// because being cuffed or stunned goes without saying.
+    /// </summary>
+    public bool IsBlockedByCondition(EntityUid user, MobCapability required)
+    {
+        return (GetBlocked(GetConditions(user)) & required) != 0;
+    }
+
+    /// <summary>
     /// The acts blocked by a set of conditions. This is the only place that says so.
     /// </summary>
     public static MobCapability GetBlocked(MobCondition conditions)

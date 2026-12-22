@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Verbs;
 using Robust.Shared.Utility;
 
@@ -12,7 +13,7 @@ public sealed partial class ItemSlotsSystem
             return;
 
         var user = args.User;
-        if (args.Using != null && _actionBlockerSystem.CanDrop(args.User))
+        if (args.Using != null && _capabilities.CanPerform(args.User, MobCapability.Drop, used: args.Using))
         {
             var usingEntity = args.Using.Value;
             var canInsertAny = false;
@@ -66,7 +67,7 @@ public sealed partial class ItemSlotsSystem
             if (!CanEject(ent, slot, user))
                 continue;
 
-            if (!_actionBlockerSystem.CanPickup(user, slot.Item!.Value))
+            if (!_handsSystem.CanPickup(user, slot.Item!.Value))
                 continue;
 
             var verbSubject = slot.Name != string.Empty
@@ -106,7 +107,7 @@ public sealed partial class ItemSlotsSystem
             if (!slot.EjectOnInteract || !CanEject(ent, slot, user))
                 continue;
 
-            if (!_actionBlockerSystem.CanPickup(user, slot.Item!.Value))
+            if (!_handsSystem.CanPickup(user, slot.Item!.Value))
                 continue;
 
             var verbSubject = slot.Name != string.Empty
@@ -128,7 +129,7 @@ public sealed partial class ItemSlotsSystem
             args.Verbs.Add(takeVerb);
         }
 
-        if (args.Using == null || !_actionBlockerSystem.CanDrop(user))
+        if (args.Using == null || !_capabilities.CanPerform(user, MobCapability.Drop, used: args.Using))
             return;
 
         var usingEntity = args.Using.Value;

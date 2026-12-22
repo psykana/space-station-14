@@ -15,10 +15,7 @@ public abstract partial class SharedVentriloquistPuppetSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<VentriloquistPuppetComponent, UseAttemptEvent>(Cancel);
         SubscribeLocalEvent<VentriloquistPuppetComponent, InteractionAttemptEvent>(CancelInteract);
-        SubscribeLocalEvent<VentriloquistPuppetComponent, DropAttemptEvent>(Cancel);
-        SubscribeLocalEvent<VentriloquistPuppetComponent, PickupAttemptEvent>(Cancel);
         SubscribeLocalEvent<VentriloquistPuppetComponent, UpdateCanMoveEvent>(Cancel);
         SubscribeLocalEvent<VentriloquistPuppetComponent, EmoteAttemptEvent>(Cancel);
         SubscribeLocalEvent<VentriloquistPuppetComponent, ComponentStartup>(OnStartup);

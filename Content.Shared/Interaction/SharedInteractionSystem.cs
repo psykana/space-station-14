@@ -56,6 +56,7 @@ namespace Content.Shared.Interaction
         [Dependency] private ISharedAdminLogManager _adminLogger = default!;
         [Dependency] private ISharedChatManager _chat = default!;
         [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
+        [Dependency] private MobCapabilitiesSystem _capabilities = default!;
         [Dependency] private EntityLookupSystem _lookup = default!;
         [Dependency] private SharedHandsSystem _hands = default!;
         [Dependency] private InventorySystem _inventory = default!;
@@ -1051,7 +1052,7 @@ namespace Content.Shared.Interaction
             if (checkCanInteract && !_actionBlockerSystem.CanInteract(user, target))
                 return false;
 
-            if (checkCanUse && !_actionBlockerSystem.CanUseHeldEntity(user, used))
+            if (checkCanUse && !_capabilities.CanPerform(user, MobCapability.UseHeld, target, used))
                 return false;
 
             _adminLogger.Add(
@@ -1235,7 +1236,7 @@ namespace Content.Shared.Interaction
             if (checkCanInteract && !_actionBlockerSystem.CanInteract(user, used))
                 return false;
 
-            if (checkCanUse && !_actionBlockerSystem.CanUseHeldEntity(user, used))
+            if (checkCanUse && !_capabilities.CanPerform(user, MobCapability.UseHeld, used: used))
                 return false;
 
             var useMsg = new UseInHandEvent(user);
@@ -1476,7 +1477,7 @@ namespace Content.Shared.Interaction
                 return false;
 
             // Can the user use the held entity?
-            if (checkCanUse && !_actionBlockerSystem.CanUseHeldEntity(user, ev.Used!.Value))
+            if (checkCanUse && !_capabilities.CanPerform(user, MobCapability.UseHeld, used: ev.Used))
             {
                 used = null;
                 return false;

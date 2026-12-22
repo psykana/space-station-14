@@ -419,7 +419,7 @@ because a missing key returns its own name.
 | R26 | `SelfUncuffStopsWhenStunned` | The do-after is cancelled by a stun and not by the cuffs. |
 | R27 | `DraggedItemIsNotTheTarget` | A station AI may act on a whitelisted device with a body as the used item. |
 | R28 | `WhoSaysWhat` | A cuffed click shows nothing. A station AI's click on a disabled device shows one popup. A held attack on a protected target shows one popup per cooldown. |
-| R29 | `PickupsExplain` | A two-handed item says why from the floor, from a bag and from a locker. A stunned mob that fails to catch an item is told nothing. |
+| R29 | `PickupsExplain` | A two-handed item says why from the floor, from a bag and from an item slot. A stunned mob that fails to pick it up is told nothing, and neither is one that only checks. |
 | R31 | `LastWordsThroughChat` | Sent through `ChatSystem`: a muted mob in crit is heard, a typed line isn't, and an admin mute stops both. A fox gets no dialog and stays in its body. |
 | R32 | `ForcedLineThroughChat` | Sent through `ChatSystem`: an emote doesn't spend the grant, the forced line is heard once, and the next one isn't. |
 | R33 | `AnimalsGasp` | A cat, which has no `EmotingComponent`, gasps in crit. It doesn't once admin-muted. |

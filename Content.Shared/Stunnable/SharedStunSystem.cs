@@ -50,10 +50,7 @@ public abstract partial class SharedStunSystem : EntitySystem
         // Attempt event subscriptions.
         SubscribeLocalEvent<StunnedComponent, UpdateCanMoveEvent>(OnMoveAttempt);
         SubscribeLocalEvent<StunnedComponent, InteractionAttemptEvent>(OnAttemptInteract);
-        SubscribeLocalEvent<StunnedComponent, UseAttemptEvent>(OnAttempt);
-        SubscribeLocalEvent<StunnedComponent, DropAttemptEvent>(OnAttempt);
         SubscribeLocalEvent<StunnedComponent, AttackAttemptEvent>(OnAttempt);
-        SubscribeLocalEvent<StunnedComponent, PickupAttemptEvent>(OnAttempt);
         SubscribeLocalEvent<StunnedComponent, IsEquippingAttemptEvent>(OnEquipAttempt);
         SubscribeLocalEvent<StunnedComponent, IsUnequippingAttemptEvent>(OnUnequipAttempt);
         SubscribeLocalEvent<MobStateComponent, MobStateChangedEvent>(OnMobStateChanged);

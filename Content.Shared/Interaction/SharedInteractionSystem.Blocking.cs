@@ -44,13 +44,6 @@ public partial class SharedInteractionSystem
     }
 
     [SubscribeLocalEvent]
-    private void CancelUseEvent(Entity<BlockMovementComponent> ent, ref UseAttemptEvent args)
-    {
-        if (ent.Comp.BlockUse)
-            args.Cancel();
-    }
-
-    [SubscribeLocalEvent]
     private void OnMoveAttempt(Entity<BlockMovementComponent> ent, ref UpdateCanMoveEvent args)
     {
         // If we're relaying then don't cancel.
@@ -58,20 +51,6 @@ public partial class SharedInteractionSystem
             return;
 
         args.Cancel();
-    }
-
-    [SubscribeLocalEvent]
-    private void OnDropAttempt(Entity<BlockMovementComponent> ent, ref DropAttemptEvent args)
-    {
-        if (ent.Comp.BlockInteraction)
-            args.Cancel();
-    }
-
-    [SubscribeLocalEvent]
-    private void OnPickupAttempt(Entity<BlockMovementComponent> ent, ref PickupAttemptEvent args)
-    {
-        if (ent.Comp.BlockInteraction)
-            args.Cancel();
     }
 
     [SubscribeLocalEvent]

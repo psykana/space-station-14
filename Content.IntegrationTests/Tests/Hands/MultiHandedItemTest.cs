@@ -1,11 +1,20 @@
 #nullable enable
+using System.Linq;
+using Content.Client.Popups;
 using Content.IntegrationTests.Fixtures.Attributes;
+using Content.IntegrationTests.Tests.ActionBlocker;
 using Content.IntegrationTests.Tests.Interaction;
+using Content.Shared.ActionBlocker;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Item;
+using Content.Shared.Storage;
+using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Wieldable;
 using Content.Shared.Wieldable.Components;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 
 namespace Content.IntegrationTests.Tests.Hands;
 
@@ -482,5 +491,150 @@ public sealed class FourHandedItemTestFixture : BaseMultiHandedItemTest
         await SwapHands();
         await Drop();
         await AssertHandItems(4, 4, 0, 0);
+    }
+}
+
+/// <summary>
+/// Someone who can't pick up an item is told why, wherever the item is, unless it is because of their own condition.
+/// </summary>
+[TestOf(typeof(SharedHandsSystem))]
+public sealed class PickupsExplainTestFixture : BaseMultiHandedItemTest
+{
+    private const string Bag = "MultiHandedTestBag";
+    private const string Cabinet = "MultiHandedTestCabinet";
+    private const string Slot = "slot";
+
+    [TestPrototypes]
+    private const string Prototypes = @$"
+- type: entity
+  id: {Bag}
+  components:
+  - type: Physics
+  - type: Storage
+    grid:
+    - 0,0,9,9
+    maxItemSize: Ginormous
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+
+- type: entity
+  id: {Cabinet}
+  components:
+  - type: ItemSlots
+    slots:
+      {Slot}: {{}}
+  - type: ContainerContainer
+    containers:
+      {Slot}: !type:ContainerSlot
+";
+
+    protected override string PlayerPrototype => Dummy2;
+
+    [SidedDependency(Side.Client)] private PopupSystem _cPopups = default!;
+    [SidedDependency(Side.Server)] private SharedStorageSystem _sStorage = default!;
+    [SidedDependency(Side.Server)] private ItemSlotsSystem _sSlots = default!;
+
+    /// <summary>
+    /// Fills one hand and targets an item that needs two. Returns what the player should be told.
+    /// </summary>
+    private async Task<string> SpawnTooBigTarget()
+    {
+        await SpawnTarget(Crowbar1);
+        await Pickup();
+        await SwapHands();
+        await AssertHandItems(2, 1, 1, 0);
+
+        await SpawnTarget(Crowbar2);
+
+        var message = string.Empty;
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Loc.TryGetString("multi-handed-item-pick-up-fail", out var text, ("number", 1), ("item", STarget!.Value)));
+            message = text!;
+        });
+        return message;
+    }
+
+    private async Task AssertTold(string message, bool told = true)
+    {
+        await AssertHandItems(2, 1, 1, 0);
+        Assert.That(_cPopups.CursorLabels.Select(label => label.Text), told ? Is.EqualTo(new[] { message }) : Is.Empty);
+    }
+
+    [Test]
+    public async Task FromTheFloor()
+    {
+        var message = await SpawnTooBigTarget();
+
+        await Interact();
+        await AssertTold(message);
+    }
+
+    [Test]
+    public async Task FromABag()
+    {
+        var message = await SpawnTooBigTarget();
+
+        var bag = await Spawn(Bag);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(_sStorage.Insert(ToServer(bag), STarget!.Value, out _), "Failed to fill the bag.");
+            _sStorage.OpenStorageUI(ToServer(bag), SPlayer);
+        });
+        await RunTicks(5);
+
+        // Click the item in the storage window.
+        await Client.WaitPost(() =>
+            CEntMan.RaisePredictiveEvent(new StorageInteractWithItemEvent(Target!.Value, bag)));
+        await AssertTold(message);
+    }
+
+    [Test]
+    public async Task FromAnItemSlot()
+    {
+        var message = await SpawnTooBigTarget();
+
+        var cabinet = await Spawn(Cabinet);
+        await Server.WaitAssertion(() =>
+            Assert.That(_sSlots.TryInsert(ToServer(cabinet), Slot, STarget!.Value, null), "Failed to fill the slot."));
+        await RunTicks(5);
+
+        await Server.WaitAssertion(() =>
+            Assert.That(_sSlots.TryEject(ToServer(cabinet), Slot, SPlayer, out _), Is.False));
+        await AssertTold(message);
+    }
+
+    /// <summary>
+    /// Such as someone stunned who fails to catch an item.
+    /// </summary>
+    [Test]
+    public async Task NotBecauseOfACondition()
+    {
+        var message = await SpawnTooBigTarget();
+
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.EnsureComponent<TestCapabilitySourceComponent>(SPlayer).Adds = MobCondition.Incapacitated;
+            Assert.That(SHands.TryPickupAnyHand(SPlayer, STarget!.Value), Is.False);
+        });
+        await AssertTold(message, false);
+    }
+
+    /// <summary>
+    /// Menus ask the same question, but the player didn't try anything.
+    /// </summary>
+    [Test]
+    public async Task NotWhenOnlyChecking()
+    {
+        var message = await SpawnTooBigTarget();
+
+        await Server.WaitAssertion(() =>
+            Assert.That(SHands.CanPickupAnyHand(SPlayer, STarget!.Value), Is.False));
+        await AssertTold(message, false);
     }
 }

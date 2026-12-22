@@ -93,12 +93,12 @@ The smallest switch, to prove the method.
 
 ### Step 4. Picking up, dropping, using
 
-- [ ] Move the 12 calls of `CanPickup`, `CanDrop` and `CanUseHeldEntity`.
-- [ ] `CanPickupToHand` and `ItemSlotsSystem.TryEject` show the reason (R28, R29). `MultiHandedItemSystem`
+- [x] Move the 12 calls of `CanPickup`, `CanDrop` and `CanUseHeldEntity`.
+- [x] `CanPickupToHand` and `ItemSlotsSystem.TryEject` show the reason (R28, R29). `MultiHandedItemSystem`
   stops showing its own popup.
-- [ ] Delete `PickupAttemptEvent`, `GettingPickedUpAttemptEvent`, `DropAttemptEvent`, `UseAttemptEvent` and
+- [x] Delete `PickupAttemptEvent`, `GettingPickedUpAttemptEvent`, `DropAttemptEvent`, `UseAttemptEvent` and
   `GettingUsedAttemptEvent`.
-- [ ] Test: `PickupsExplain`.
+- [x] Test: `PickupsExplain`.
 
 ### Step 5. Interacting and being conscious
 
