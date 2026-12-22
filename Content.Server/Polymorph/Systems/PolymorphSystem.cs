@@ -259,7 +259,7 @@ public sealed partial class PolymorphSystem : EntitySystem
 
             foreach (var held in _hands.EnumerateHeld(uid))
             {
-                _hands.TryDrop(uid, held);
+                _hands.TryDrop(uid, held, checkActionBlocker: false);
             }
         }
 
@@ -338,7 +338,7 @@ public sealed partial class PolymorphSystem : EntitySystem
             _inventory.TransferEntityInventories(uid, parent);
             foreach (var held in _hands.EnumerateHeld(uid))
             {
-                _hands.TryDrop(uid, held);
+                _hands.TryDrop(uid, held, checkActionBlocker: false);
                 _hands.TryPickupAnyHand(parent, held, checkActionBlocker: false);
             }
         }
@@ -348,13 +348,13 @@ public sealed partial class PolymorphSystem : EntitySystem
             {
                 while (enumerator.MoveNext(out var slot))
                 {
-                    _inventory.TryUnequip(uid, slot.ID);
+                    _inventory.TryUnequip(uid, slot.ID, true, true);
                 }
             }
 
             foreach (var held in _hands.EnumerateHeld(uid))
             {
-                _hands.TryDrop(uid, held);
+                _hands.TryDrop(uid, held, checkActionBlocker: false);
             }
         }
 
