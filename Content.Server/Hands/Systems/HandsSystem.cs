@@ -28,7 +28,7 @@ namespace Content.Server.Hands.Systems
         [Dependency] private IGameTiming _timing = default!;
         [Dependency] private IRobustRandom _random = default!;
         [Dependency] private StackSystem _stackSystem = default!;
-        [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
+        [Dependency] private MobCapabilitiesSystem _capabilities = default!;
         [Dependency] private SharedTransformSystem _transformSystem = default!;
         [Dependency] private PullingSystem _pullingSystem = default!;
         [Dependency] private ThrowingSystem _throwingSystem = default!;
@@ -139,7 +139,7 @@ namespace Content.Server.Hands.Systems
             if (ContainerSystem.IsEntityInContainer(player) ||
                 !TryComp(player, out HandsComponent? hands) ||
                 !TryGetActiveItem((player, hands), out var throwEnt) ||
-                !_actionBlockerSystem.CanThrow(player, throwEnt.Value))
+                !_capabilities.CanPerform(player, MobCapability.Throw, used: throwEnt.Value))
                 return false;
 
             if (_timing.CurTime < hands.NextThrowTime)

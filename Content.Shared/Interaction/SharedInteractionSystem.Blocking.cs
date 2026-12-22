@@ -75,12 +75,6 @@ public partial class SharedInteractionSystem
     }
 
     [SubscribeLocalEvent]
-    private void CancelEvent(Entity<BlockMovementComponent> ent, ref ChangeDirectionAttemptEvent args)
-    {
-        args.Cancel();
-    }
-
-    [SubscribeLocalEvent]
     private void OnBlockingStartup(Entity<BlockMovementComponent> ent, ref ComponentStartup args)
     {
         _actionBlockerSystem.UpdateCanMove(ent);

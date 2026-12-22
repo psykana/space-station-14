@@ -52,6 +52,7 @@ public sealed partial class BuckleTest : GameTest
 ";
 
     [SidedDependency(Side.Server)] private ActionBlockerSystem _sActionBlocker = null!;
+    [SidedDependency(Side.Server)] private MobCapabilitiesSystem _sCapabilities = null!;
     [SidedDependency(Side.Server)] private SharedBuckleSystem _sBuckle = null!;
     [SidedDependency(Side.Server)] private StandingStateSystem _sStatingState = null!;
     [SidedDependency(Side.Server)] private SharedTransformSystem _sTransform = null!;
@@ -81,7 +82,7 @@ public sealed partial class BuckleTest : GameTest
                 Assert.That(buckle.BuckledTo, Is.Null);
                 Assert.That(buckle.Buckled, Is.False);
                 Assert.That(_sActionBlocker.CanMove(human));
-                Assert.That(_sActionBlocker.CanChangeDirection(human));
+                Assert.That(_sCapabilities.CanPerform(human, MobCapability.ChangeDirection));
                 Assert.That(_sStatingState.Down(human));
                 Assert.That(_sStatingState.Stand(human));
             }
@@ -102,7 +103,7 @@ public sealed partial class BuckleTest : GameTest
                 Assert.That(buckle.Buckled);
 
                 Assert.That(_sActionBlocker.CanMove(human), Is.False);
-                Assert.That(_sActionBlocker.CanChangeDirection(human));
+                Assert.That(_sCapabilities.CanPerform(human, MobCapability.ChangeDirection));
                 Assert.That(_sStatingState.Down(human), Is.False);
                 Assert.That(
                     (_sTransform.GetWorldPosition(human) - _sTransform.GetWorldPosition(chair)).LengthSquared(),
@@ -142,7 +143,7 @@ public sealed partial class BuckleTest : GameTest
                 Assert.That(buckle.BuckledTo, Is.Null);
                 Assert.That(buckle.Buckled, Is.False);
                 Assert.That(_sActionBlocker.CanMove(human));
-                Assert.That(_sActionBlocker.CanChangeDirection(human));
+                Assert.That(_sCapabilities.CanPerform(human, MobCapability.ChangeDirection));
                 Assert.That(_sStatingState.Down(human));
 
                 // Unbuckle, strap
@@ -206,7 +207,7 @@ public sealed partial class BuckleTest : GameTest
             {
                 Assert.That(buckle.Buckled, Is.False);
                 Assert.That(_sActionBlocker.CanMove(human));
-                Assert.That(_sActionBlocker.CanChangeDirection(human));
+                Assert.That(_sCapabilities.CanPerform(human, MobCapability.ChangeDirection));
                 Assert.That(_sStatingState.Down(human));
             }
 

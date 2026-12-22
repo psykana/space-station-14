@@ -86,9 +86,9 @@ source files, so do them one after another on one branch.
 
 The smallest switch, to prove the method.
 
-- [ ] Move the 6 calls of `CanChangeDirection` and `CanThrow` to `CanPerform`, passing the thrown item as
+- [x] Move the 6 calls of `CanChangeDirection` and `CanThrow` to `CanPerform`, passing the thrown item as
   `used`.
-- [ ] Delete `ChangeDirectionAttemptEvent`, `ThrowAttemptEvent` and `ThrowItemAttemptEvent`, with their
+- [x] Delete `ChangeDirectionAttemptEvent`, `ThrowAttemptEvent` and `ThrowItemAttemptEvent`, with their
   handlers.
 
 ### Step 4. Picking up, dropping, using

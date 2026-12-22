@@ -127,20 +127,6 @@ namespace Content.Shared.ActionBlocker
             return !ev.Cancelled;
         }
 
-        public bool CanThrow(EntityUid user, EntityUid itemUid)
-        {
-            var ev = new ThrowAttemptEvent(user, itemUid);
-            RaiseLocalEvent(user, ev);
-
-            if (ev.Cancelled)
-                return false;
-
-            var itemEv = new ThrowItemAttemptEvent(user);
-            RaiseLocalEvent(itemUid, ref itemEv);
-
-            return !itemEv.Cancelled;
-        }
-
         /// <summary>
         /// Whether a player is able to speak.
         /// This only checks if something blocks them from speaking, not if they had the ability to do so in the first place.
@@ -223,14 +209,6 @@ namespace Content.Shared.ActionBlocker
             var tev = new GettingAttackedAttemptEvent(uid, weapon, disarm);
             RaiseLocalEvent(target.Value, ref tev);
             return !tev.Cancelled;
-        }
-
-        public bool CanChangeDirection(EntityUid uid)
-        {
-            var ev = new ChangeDirectionAttemptEvent(uid);
-            RaiseLocalEvent(uid, ev);
-
-            return !ev.Cancelled;
         }
 
         public bool CanShiver(EntityUid uid)

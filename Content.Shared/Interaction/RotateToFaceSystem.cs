@@ -15,7 +15,7 @@ namespace Content.Shared.Interaction
     [UsedImplicitly]
     public sealed partial class RotateToFaceSystem : EntitySystem
     {
-        [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
+        [Dependency] private MobCapabilitiesSystem _capabilities = default!;
         [Dependency] private SharedTransformSystem _transform = default!;
 
         /// <summary>
@@ -79,7 +79,7 @@ namespace Content.Shared.Interaction
 
         public bool TryFaceAngle(EntityUid user, Angle diffAngle, TransformComponent? xform = null)
         {
-            if (!_actionBlockerSystem.CanChangeDirection(user))
+            if (!_capabilities.CanPerform(user, MobCapability.ChangeDirection))
                 return false;
 
             if (TryComp(user, out BuckleComponent? buckle) && buckle.BuckledTo is {} strap)

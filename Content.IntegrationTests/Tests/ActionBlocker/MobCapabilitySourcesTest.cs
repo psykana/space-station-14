@@ -188,7 +188,7 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
             new("frozen", Helpless, MobCapability.None, Add<AdminFrozenComponent>) { NewlyBlocked = MobCapability.Drop },
             new("puppet", Helpless, MobCapability.Emote, Add<VentriloquistPuppetComponent>)
             {
-                NewlyBlocked = MobCapability.Throw | MobCapability.Attack,
+                NewlyBlocked = MobCapability.Attack,
             },
             new("buckled", MobCondition.Immobilized, MobCapability.None, uid => Did(_buckle.TryBuckle(uid, uid, SpawnHere(Chair)))),
             new("buckled driver", MobCondition.None, MobCapability.None, uid =>
@@ -544,13 +544,11 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
         Same(MobCapability.UseHeld, before.CanUseHeldEntity(uid, item), now.CanPerform(uid, MobCapability.UseHeld, used: item));
         Same(MobCapability.Pickup, before.CanPickup(uid, item), now.CanPerform(uid, MobCapability.Pickup, item));
         Same(MobCapability.Drop, before.CanDrop(uid), now.CanPerform(uid, MobCapability.Drop));
-        Same(MobCapability.Throw, before.CanThrow(uid, item), now.CanPerform(uid, MobCapability.Throw, used: item));
         Same(MobCapability.Attack, before.CanAttack(uid, target), now.CanPerform(uid, MobCapability.Attack, target));
         Same(MobCapability.Disarm,
             before.CanAttack(uid, target, disarm: true),
             now.CanPerform(uid, MobCapability.Attack | MobCapability.Disarm, target),
             MobCapability.Attack);
-        Same(MobCapability.ChangeDirection, before.CanChangeDirection(uid), now.CanPerform(uid, MobCapability.ChangeDirection));
         Same(MobCapability.Move, before.UpdateCanMove(uid), now.CanPerform(uid, MobCapability.Move));
         Same(MobCapability.Speak, before.CanSpeak(uid), now.CanPerform(uid, MobCapability.Speak));
         Same(MobCapability.Emote, before.CanEmote(uid), now.CanPerform(uid, MobCapability.Emote));
