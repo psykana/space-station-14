@@ -21,7 +21,7 @@ namespace Content.Shared.Fluids.EntitySystems;
 /// <seealso cref="DrainableSolutionComponent" />
 public sealed partial class SolutionDumpingSystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private OpenableSystem _openable = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -117,7 +117,7 @@ public sealed partial class SolutionDumpingSystem : EntitySystem
         bool checkAvailableVolume = true)
     {
         sourceSolEnt = null;
-        if (!_actionBlocker.CanComplexInteract(user))
+        if (!_capabilities.CanPerform(user, MobCapability.Complex))
         {
             _popup.PopupEntity(Loc.GetString("mopping-system-no-hands"), user, user);
             return false;

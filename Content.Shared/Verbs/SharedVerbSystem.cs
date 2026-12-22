@@ -10,7 +10,7 @@ namespace Content.Shared.Verbs
     public abstract partial class SharedVerbSystem : EntitySystem
     {
         [Dependency] private SharedInteractionSystem _interactionSystem = default!;
-        [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
+        [Dependency] private MobCapabilitiesSystem _capabilities = default!;
         [Dependency] protected SharedContainerSystem ContainerSystem = default!;
 
         public override void Initialize()
@@ -77,8 +77,8 @@ namespace Content.Shared.Verbs
 
             // A large number of verbs need to check action blockers. Instead of repeatedly having each system individually
             // call ActionBlocker checks, just cache it for the verb request.
-            var canInteract = force || _actionBlockerSystem.CanInteract(user, target);
-            var canComplexInteract = force || _actionBlockerSystem.CanComplexInteract(user);
+            var canInteract = force || _capabilities.CanPerform(user, MobCapability.Interact, target);
+            var canComplexInteract = force || _capabilities.CanPerform(user, MobCapability.Complex);
 
             _interactionSystem.TryGetUsedEntity(user, out var @using);
             TryComp<HandsComponent>(user, out var hands);

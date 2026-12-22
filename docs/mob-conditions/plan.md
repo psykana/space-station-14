@@ -174,8 +174,8 @@ server handles it like a typed line.
 
 ### Step 11. Complex interaction
 
-- [ ] Move the 16 calls of `CanComplexInteract` to `CanPerform(user, Complex)`.
-- [ ] Zombification stops removing `ComplexInteractionComponent`.
+- [x] Move the 16 calls of `CanComplexInteract` to `CanPerform(user, Complex)`.
+- [x] Zombification stops removing `ComplexInteractionComponent`.
 
 ### Step 12. Movement
 

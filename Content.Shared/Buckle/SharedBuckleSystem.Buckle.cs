@@ -535,7 +535,7 @@ public abstract partial class SharedBuckleSystem
             if (!_interaction.InRangeUnobstructed(user.Value, strap.Owner, buckle.Comp.Range, popup: popup))
                 return false;
 
-            if (user.Value != buckle.Owner && !ActionBlocker.CanComplexInteract(user.Value) && user.Value != strap.Owner)
+            if (user.Value != buckle.Owner && !_capabilities.CanPerform(user.Value, MobCapability.Complex) && user.Value != strap.Owner)
                 return false;
         }
 

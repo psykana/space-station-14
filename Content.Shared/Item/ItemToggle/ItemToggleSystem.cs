@@ -30,7 +30,7 @@ public sealed partial class ItemToggleSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedBatterySystem _battery = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
 
     [Dependency] private EntityQuery<ItemToggleComponent> _itemToggleQuery = default!;
@@ -155,7 +155,7 @@ public sealed partial class ItemToggleSystem : EntitySystem
 
         // Check the complex interact requirement, or bypass it with consciousAction.
         // Handles things like mice triggering mousetraps while not being able to set them with verbs.
-        if (user != null && ent.Comp.RequireComplexInteract && consciousAction && !_actionBlocker.CanComplexInteract(user.Value))
+        if (user != null && ent.Comp.RequireComplexInteract && consciousAction && !_capabilities.CanPerform(user.Value, MobCapability.Complex))
             return false;
 
         var attempt = new ItemToggleActivateAttemptEvent(user);
@@ -218,7 +218,7 @@ public sealed partial class ItemToggleSystem : EntitySystem
 
         // Check the complex interact requirement, or bypass it with consciousAction.
         // Handles things like mice triggering mousetraps while not being able to set them with verbs.
-        if (user != null && ent.Comp.RequireComplexInteract && consciousAction && !_actionBlocker.CanComplexInteract(user.Value))
+        if (user != null && ent.Comp.RequireComplexInteract && consciousAction && !_capabilities.CanPerform(user.Value, MobCapability.Complex))
             return false;
 
         var attempt = new ItemToggleDeactivateAttemptEvent(user);

@@ -18,7 +18,7 @@ namespace Content.Shared.Rotatable;
 /// </summary>
 public sealed partial class RotatableSystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -132,8 +132,7 @@ public sealed partial class RotatableSystem : EntitySystem
         if (!TryComp<RotatableComponent>(entity, out var rotatableComp))
             return false;
 
-        if (!_actionBlocker.CanInteract(player, entity)
-            || !_actionBlocker.CanComplexInteract(player)
+        if (!_capabilities.CanPerform(player, MobCapability.Interact | MobCapability.Complex, entity)
             || !_interaction.InRangeAndAccessible(player, entity))
             return false;
 
@@ -157,8 +156,7 @@ public sealed partial class RotatableSystem : EntitySystem
         if (!TryComp<RotatableComponent>(entity, out var rotatableComp))
             return false;
 
-        if (!_actionBlocker.CanInteract(player, entity)
-            || !_actionBlocker.CanComplexInteract(player)
+        if (!_capabilities.CanPerform(player, MobCapability.Interact | MobCapability.Complex, entity)
             || !_interaction.InRangeAndAccessible(player, entity))
             return false;
 
@@ -182,8 +180,7 @@ public sealed partial class RotatableSystem : EntitySystem
         if (!TryComp<FlippableComponent>(entity, out var flippableComp))
             return false;
 
-        if (!_actionBlocker.CanInteract(player, entity)
-            || !_actionBlocker.CanComplexInteract(player)
+        if (!_capabilities.CanPerform(player, MobCapability.Interact | MobCapability.Complex, entity)
             || !_interaction.InRangeAndAccessible(player, entity))
             return false;
 

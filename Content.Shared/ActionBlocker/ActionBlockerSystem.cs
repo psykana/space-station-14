@@ -23,8 +23,6 @@ namespace Content.Shared.ActionBlocker
     {
         [Dependency] private MobCapabilitiesSystem _capabilities = default!;
 
-        [Dependency] private EntityQuery<ComplexInteractionComponent> _complexInteractionQuery = default!;
-
         // These two methods should probably both live in SharedMoverController
         // but they're called in a million places and I'm not doing that
         // refactor right now.
@@ -48,15 +46,6 @@ namespace Content.Shared.ActionBlocker
             var updatedEv = new CanMoveUpdatedEvent(component.CanMove);
             RaiseLocalEvent(uid, ref updatedEv);
             return component.CanMove;
-        }
-
-        /// <summary>
-        /// Checks if a given entity is able to do specific complex interactions.
-        /// This is used to gate manipulation to general humanoids. If a mouse shouldn't be able to do something, then it's complex.
-        /// </summary>
-        public bool CanComplexInteract(EntityUid user)
-        {
-            return _complexInteractionQuery.HasComp(user);
         }
 
         /// <summary>

@@ -13,7 +13,7 @@ namespace Content.Server.SurveillanceCamera;
 public sealed partial class SurveillanceCameraRouterSystem : EntitySystem
 {
     [Dependency] private DeviceNetworkSystem _deviceNetworkSystem = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private UserInterfaceSystem _userInterface = default!;
 
     [Dependency] private EntityQuery<SurveillanceCameraRouterComponent> _query = default!;
@@ -75,7 +75,7 @@ public sealed partial class SurveillanceCameraRouterSystem : EntitySystem
 
     private void AddVerbs(Entity<SurveillanceCameraRouterComponent> ent, ref GetVerbsEvent<AlternativeVerb> verbs)
     {
-        if (!_actionBlocker.CanInteract(verbs.User, ent.Owner) || !_actionBlocker.CanComplexInteract(verbs.User))
+        if (!_capabilities.CanPerform(verbs.User, MobCapability.Interact | MobCapability.Complex, ent.Owner))
         {
             return;
         }

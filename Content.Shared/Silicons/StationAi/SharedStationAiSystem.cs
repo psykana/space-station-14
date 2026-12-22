@@ -45,7 +45,7 @@ public abstract partial class SharedStationAiSystem : EntitySystem
     [Dependency] private ItemSlotsSystem _slots = default!;
     [Dependency] private ItemToggleSystem _toggles = default!;
     [Dependency] private AccessReaderSystem _access = default!;
-    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private MetaDataSystem _metadata = default!;
     [Dependency] private SharedAirlockSystem _airlocks = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
@@ -619,7 +619,7 @@ public abstract partial class SharedStationAiSystem : EntitySystem
             return false;
         }
 
-        return _blocker.CanComplexInteract(entity.Owner);
+        return _capabilities.CanPerform(entity.Owner, MobCapability.Complex);
     }
 
     /// <summary>

@@ -26,7 +26,7 @@ namespace Content.Shared.Lock;
 [UsedImplicitly]
 public sealed partial class LockSystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private EmagSystem _emag = default!;
     [Dependency] private SharedAppearanceSystem _appearanceSystem = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -297,7 +297,7 @@ public sealed partial class LockSystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp))
             return false;
 
-        if (!_actionBlocker.CanComplexInteract(user))
+        if (!_capabilities.CanPerform(user, MobCapability.Complex))
             return false;
 
         if (!ent.Comp.Locked && !ent.Comp.AllowRepeatedLocking)

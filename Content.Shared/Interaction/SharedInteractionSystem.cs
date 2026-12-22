@@ -191,7 +191,7 @@ namespace Content.Shared.Interaction
                 return;
             }
 
-            if (aUiComp.RequiresComplex && !_actionBlockerSystem.CanComplexInteract(ev.Actor))
+            if (aUiComp.RequiresComplex && !_capabilities.CanPerform(ev.Actor, MobCapability.Complex))
                 ev.Cancel();
         }
 
@@ -503,7 +503,7 @@ namespace Content.Shared.Interaction
             if (IsDeleted(user) || IsDeleted(target))
                 return;
 
-            var complexInteractions = _actionBlockerSystem.CanComplexInteract(user);
+            var complexInteractions = _capabilities.CanPerform(user, MobCapability.Complex);
             if (!complexInteractions)
             {
                 InteractionActivate(user,
@@ -1183,7 +1183,7 @@ namespace Content.Shared.Interaction
             if (checkAccess && !IsAccessible(user, used))
                 return false;
 
-            complexInteractions ??= _actionBlockerSystem.CanComplexInteract(user);
+            complexInteractions ??= _capabilities.CanPerform(user, MobCapability.Complex);
             var activateMsg = new ActivateInWorldEvent(user, used, complexInteractions.Value);
             RaiseLocalEvent(used, activateMsg, true);
             if (activateMsg.Handled)
@@ -1512,12 +1512,6 @@ namespace Content.Shared.Interaction
 
             var ev = new GetInteractingEntitiesEvent(target, result);
             RaiseLocalEvent(target, ref ev, true);
-        }
-
-        [Obsolete("Use ActionBlockerSystem")]
-        public bool SupportsComplexInteractions(EntityUid user)
-        {
-            return _actionBlockerSystem.CanComplexInteract(user);
         }
     }
 

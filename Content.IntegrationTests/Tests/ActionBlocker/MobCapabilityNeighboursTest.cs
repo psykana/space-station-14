@@ -1,11 +1,13 @@
 #nullable enable
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
+using Content.Server.Zombies;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Body.Components;
 using Content.Shared.Buckle;
 using Content.Shared.Gravity;
+using Content.Shared.Interaction.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
@@ -32,6 +34,7 @@ public sealed class MobCapabilityNeighboursTest : GameTest
     [SidedDependency(Side.Server)] private SharedPointingSystem _pointing = default!;
     [SidedDependency(Side.Server)] private SleepingSystem _sleeping = default!;
     [SidedDependency(Side.Server)] private StandingStateSystem _standing = default!;
+    [SidedDependency(Side.Server)] private ZombieSystem _zombie = default!;
 
     private TestCapabilitySourceComponent Source(EntityUid uid) => SEntMan.EnsureComponent<TestCapabilitySourceComponent>(uid);
 
@@ -112,6 +115,27 @@ public sealed class MobCapabilityNeighboursTest : GameTest
             {
                 Assert.That(_capabilities.CanPerform(mob, MobCapability.Interact, chair));
                 Assert.That(_pulling.CanPull(mob, chair), Is.False);
+            }
+        });
+    }
+
+    /// <summary>
+    /// A zombie can't do complex things, but keeps the component that says what its species can do.
+    /// </summary>
+    [Test]
+    public async Task ZombiesAreTooClumsy()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var mob = SEntMan.SpawnEntity(Mob, map.GridCoords);
+            Assert.That(_capabilities.CanPerform(mob, MobCapability.Complex));
+
+            _zombie.ZombifyEntity(mob);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(SEntMan.HasComponent<ComplexInteractionComponent>(mob));
+                Assert.That(_capabilities.CanPerform(mob, MobCapability.Complex), Is.False);
             }
         });
     }

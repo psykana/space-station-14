@@ -25,6 +25,7 @@ public abstract partial class SharedBuckleSystem : EntitySystem
     [Dependency] protected SharedAppearanceSystem Appearance = default!;
 
     [Dependency] private AlertsSystem _alerts = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedContainerSystem _container = default!;

@@ -114,7 +114,7 @@ namespace Content.Shared.Verbs
         public readonly bool CanInteract;
 
         /// <summary>
-        /// Cached version of CanComplexInteract
+        /// Whether the user has <see cref="MobCapability.Complex"/>.
         /// </summary>
         public readonly bool CanComplexInteract;
 

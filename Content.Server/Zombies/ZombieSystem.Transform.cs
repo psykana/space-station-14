@@ -22,7 +22,6 @@ using Content.Shared.Ghost.Roles.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Humanoid;
 using Content.Shared.IdentityManagement;
-using Content.Shared.Interaction.Components;
 using Content.Shared.Metabolism;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
@@ -152,7 +151,6 @@ public sealed partial class ZombieSystem
         RemComp<ReproductiveComponent>(target);
         RemComp<ReproductivePartnerComponent>(target);
         RemComp<LegsParalyzedComponent>(target);
-        RemComp<ComplexInteractionComponent>(target);
         RemComp<SentienceTargetComponent>(target);
         RemComp<KillTrackerComponent>(target); //A dead person is already dead - maybe worth reapplying if we want to track zombie slaying kills
 

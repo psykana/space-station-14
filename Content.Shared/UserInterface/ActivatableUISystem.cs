@@ -13,7 +13,7 @@ namespace Content.Shared.UserInterface;
 public sealed partial class ActivatableUISystem : EntitySystem
 {
     [Dependency] private ISharedAdminManager _admin = default!;
-    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
@@ -53,12 +53,12 @@ public sealed partial class ActivatableUISystem : EntitySystem
             return true;
         }
 
-        if (!_blocker.CanInteract(user, ent) && (!HasComp<GhostComponent>(user) || ent.Comp.BlockSpectators))
+        if (!_capabilities.CanPerform(user, MobCapability.Interact, ent) && (!HasComp<GhostComponent>(user) || ent.Comp.BlockSpectators))
             return false;
 
         if (ent.Comp.RequiresComplex)
         {
-            if (!_blocker.CanComplexInteract(user))
+            if (!_capabilities.CanPerform(user, MobCapability.Complex))
                 return false;
         }
 
