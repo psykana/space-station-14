@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Database;
@@ -389,6 +390,21 @@ public sealed partial class SharedKitchenSpikeSystem : EntitySystem
     private void OnVictimExamined(Entity<KitchenSpikeVictimComponent> ent, ref ExaminedEvent args)
     {
         args.PushMarkup(Loc.GetString("comp-kitchen-spike-victim-examine", ("target", Identity.Entity(ent, EntityManager))));
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMobActionAttempt(Entity<KitchenSpikeHookedComponent> ent, ref MobActionAttemptEvent args)
+    {
+        // Interacting stays possible, so that a victim can unhook themselves.
+        const MobCapability blocked = MobCapability.UseHeld
+                                      | MobCapability.Pickup
+                                      | MobCapability.Drop
+                                      | MobCapability.Throw
+                                      | MobCapability.Attack
+                                      | MobCapability.ChangeDirection;
+
+        if ((args.Required & blocked) != 0)
+            args.Cancel(ent.Comp);
     }
 
     private static void OnAttempt(EntityUid uid, KitchenSpikeHookedComponent component, CancellableEntityEventArgs args)

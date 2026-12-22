@@ -2,6 +2,7 @@ using Content.Server.NPC;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Body.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
@@ -125,6 +126,18 @@ public sealed partial class DnaImprintEntityEffectSystem : EntityEffectSystem<HT
             return;
 
         _pointCommands.CommandFollowers(ent.Comp.Followers, args.Pointed);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMobActionAttempt(Entity<NPCImprintedComponent> ent, ref MobActionAttemptEvent args)
+    {
+        if ((args.Required & MobCapability.Attack) != 0
+            && args.Target is { } target
+            && ent.Comp.Friendly.Contains(target)
+            && IsNpc(ent))
+        {
+            args.Cancel(ent.Comp);
+        }
     }
 
     [SubscribeLocalEvent]

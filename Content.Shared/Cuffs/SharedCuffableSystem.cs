@@ -61,6 +61,8 @@ public abstract partial class SharedCuffableSystem : EntitySystem
     [Dependency] private UseDelaySystem _delay = default!;
     [Dependency] private SharedCombatModeSystem _combatMode = default!;
 
+    [Dependency] private EntityQuery<PullableComponent> _pullableQuery = default!;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -70,6 +72,17 @@ public abstract partial class SharedCuffableSystem : EntitySystem
         SubscribeLocalEvent<CuffableComponent, PickupAttemptEvent>(CheckAct);
         SubscribeLocalEvent<CuffableComponent, AttackAttemptEvent>(CheckAct);
         SubscribeLocalEvent<CuffableComponent, UseAttemptEvent>(CheckAct);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMobActionAttempt(Entity<CuffableComponent> ent, ref MobActionAttemptEvent args)
+    {
+        if (ent.Comp.CanStillInteract)
+            return;
+
+        args.Add(ent.Comp, MobCondition.Restrained);
+        if (_pullableQuery.TryComp(ent, out var pullable) && pullable.BeingPulled)
+            args.Add(ent.Comp, MobCondition.Immobilized);
     }
 
     [SubscribeLocalEvent]

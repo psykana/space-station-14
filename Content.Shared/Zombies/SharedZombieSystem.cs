@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Armor;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
@@ -13,11 +14,17 @@ public abstract class SharedZombieSystem : EntitySystem
     {
         base.Initialize();
 
+        SubscribeLocalEvent<ZombieComponent, MobActionAttemptEvent>(OnMobActionAttempt);
         SubscribeLocalEvent<ZombieComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
         SubscribeLocalEvent<ZombieComponent, RefreshNameModifiersEvent>(OnRefreshNameModifiers);
         SubscribeLocalEvent<ZombieComponent, CombatModeShouldHandInteractUserEvent>(OnCombatModeShouldHandInteractUser);
         SubscribeLocalEvent<ZombificationResistanceComponent, ArmorExamineEvent>(OnArmorExamine);
         SubscribeLocalEvent<ZombificationResistanceComponent, InventoryRelayedEvent<ZombificationResistanceQueryEvent>>(OnResistanceQuery);
+    }
+
+    private void OnMobActionAttempt(Entity<ZombieComponent> ent, ref MobActionAttemptEvent args)
+    {
+        args.Revoke(ent.Comp, MobCapability.Complex);
     }
 
     private void OnResistanceQuery(Entity<ZombificationResistanceComponent> ent, ref InventoryRelayedEvent<ZombificationResistanceQueryEvent> query)

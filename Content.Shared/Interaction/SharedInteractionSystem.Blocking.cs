@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Hands;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Interaction.Events;
@@ -15,6 +16,25 @@ namespace Content.Shared.Interaction;
 public partial class SharedInteractionSystem
 {
     [Dependency] private EntityQuery<RelayInputMoverComponent> _relayInputMoverQuery;
+
+    [SubscribeLocalEvent]
+    private void OnMobActionAttempt(Entity<BlockMovementComponent> ent, ref MobActionAttemptEvent args)
+    {
+        var blocked = MobCapability.ChangeDirection;
+
+        if (ent.Comp.BlockInteraction)
+            blocked |= MobCapability.Interact | MobCapability.Pickup | MobCapability.Drop;
+
+        if (ent.Comp.BlockUse)
+            blocked |= MobCapability.UseHeld;
+
+        // Someone who relays their input moves something else.
+        if (!_relayInputMoverQuery.HasComp(ent))
+            blocked |= MobCapability.Move;
+
+        if ((args.Required & blocked) != 0)
+            args.Cancel(ent.Comp);
+    }
 
     [SubscribeLocalEvent]
     private void CancelInteractEvent(Entity<BlockMovementComponent> ent, ref InteractionAttemptEvent args)

@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Managers;
 using Content.Shared.Chat;
 using Content.Shared.Emoting;
@@ -46,6 +47,13 @@ public abstract partial class SharedGhostSystem : EntitySystem
             : Loc.GetString("comp-ghost-examine-time-seconds", ("seconds", timeSinceDeath.Seconds));
 
         args.PushMarkup(deathTimeInfo);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMobActionAttempt(Entity<GhostComponent> ent, ref MobActionAttemptEvent args)
+    {
+        if (!ent.Comp.CanGhostInteract)
+            args.Add(ent.Comp, MobCondition.Incorporeal);
     }
 
     private void OnAttemptInteract(Entity<GhostComponent> ent, ref InteractionAttemptEvent args)

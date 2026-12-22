@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Actions.Events;
 using Content.Shared.IdentityManagement;
@@ -154,6 +155,19 @@ public abstract partial class SharedStationAiSystem
             }
             ev.Cancel();
         }
+    }
+
+    [SubscribeLocalEvent]
+    private void OnHeldActionAttempt(Entity<StationAiHeldComponent> ent, ref MobActionAttemptEvent args)
+    {
+        if ((args.Required & MobCapability.Interact) == 0 || args.Target is not { } target || target == ent.Owner)
+            return;
+
+        // The AI can only use devices that accept it.
+        if (!TryComp(target, out StationAiWhitelistComponent? whitelist))
+            args.Cancel(ent.Comp);
+        else if (!whitelist.Enabled)
+            args.Cancel(ent.Comp, Loc.GetString("ai-device-not-responding"));
     }
 
     private void OnHeldInteraction(Entity<StationAiHeldComponent> ent, ref InteractionAttemptEvent args)

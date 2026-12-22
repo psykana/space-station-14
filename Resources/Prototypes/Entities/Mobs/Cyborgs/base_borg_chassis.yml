@@ -42,6 +42,9 @@
     - Alive
     - Critical
     - Dead
+    criticalConditions: # A borg in crit is awake
+    - Incapacitated
+    - Immobilized
   - type: MobThresholds
     thresholds:
       0: Alive

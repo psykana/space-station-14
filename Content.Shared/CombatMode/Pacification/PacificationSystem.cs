@@ -1,3 +1,5 @@
+using Content.Shared.ActionBlocker;
+using Content.Shared.Weapons.Melee;
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Actions;
 using Content.Shared.Alert;
@@ -19,6 +21,8 @@ public sealed partial class PacificationSystem : EntitySystem
     [Dependency] private SharedCombatModeSystem _combatSystem = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IGameTiming _timing = default!;
+
+    [Dependency] private EntityQuery<MeleeWeaponComponent> _meleeQuery = default!;
 
     public override void Initialize()
     {
@@ -73,6 +77,32 @@ public sealed partial class PacificationSystem : EntitySystem
         // Disallow firing guns in all cases.
         ShowPopup(ent, args.Used, "pacified-cannot-fire-gun");
         args.Cancel();
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMobActionAttempt(Entity<PacifiedComponent> ent, ref MobActionAttemptEvent args)
+    {
+        if ((args.Required & (MobCapability.Attack | MobCapability.Disarm)) == 0)
+            return;
+
+        var disarm = (args.Required & MobCapability.Disarm) != 0;
+        if (ent.Comp.DisallowAllCombat || disarm && ent.Comp.DisallowDisarm)
+        {
+            args.Cancel(ent.Comp);
+            return;
+        }
+
+        // If it's a disarm, let it go through (unless we disallow them, which is handled earlier).
+        // Attacking without a target is fine too. A wide swing asks again for everyone it hits.
+        if (disarm || args.Target is not { } target)
+            return;
+
+        // If we would do zero damage, it should be fine.
+        if (_meleeQuery.TryComp(args.Used, out var weapon) && weapon.Damage.GetTotal() == FixedPoint2.Zero)
+            return;
+
+        if (!PacifiedCanAttack(ent, target, out var reason))
+            args.Cancel(ent.Comp, Loc.GetString(reason, ("entity", Identity.Entity(target, EntityManager))));
     }
 
     private void OnAttackAttempt(EntityUid uid, PacifiedComponent component, AttackAttemptEvent args)

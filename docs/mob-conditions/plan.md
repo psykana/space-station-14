@@ -63,11 +63,14 @@ source files, so do them one after another on one branch.
 
 ### Step 2. Sources and rules
 
-- [ ] One handler for each row of A.1, A.2 and A.3.
-- [ ] The status-effect relay (R21) and the mech's relay to its pilot.
-- [ ] `MobStateComponent.CriticalConditions`, set on both borg chassis in `base_borg_chassis.yml` (R34).
-- [ ] `ZombieComponent` revokes `Complex`. Zombification keeps removing the marker until step 11.
-- [ ] Tests: `EverySourceDeclares`, `EveryRuleCancels`, `PendingEffectIsSilent`, and the temporary
+- [x] One handler for each row of A.1, A.2 and A.3.
+- [x] The status-effect relay (R21) and the mech's relay to its pilot.
+- [x] `MobStateComponent.CriticalConditions`, set in `base_borg_chassis.yml` (R34). The xenoborg chassis
+  inherits it.
+- [x] `Content.Client/Puppet/VentriloquistPuppetSystem.cs`. Puppets had no client system, so the client
+  didn't know they were blocked (R20).
+- [x] `ZombieComponent` revokes `Complex`. Zombification keeps removing the marker until step 11.
+- [x] Tests: `EverySourceDeclares`, `EveryRuleCancels`, `PendingEffectIsSilent`, and the temporary
   `OldAndNewAgree`.
 
 `OldAndNewAgree` expects exactly these differences:

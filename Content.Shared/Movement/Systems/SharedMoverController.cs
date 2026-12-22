@@ -646,6 +646,17 @@ public abstract partial class SharedMoverController : VirtualController
         _blocker.UpdateCanMove(entity);
     }
 
+    [SubscribeLocalEvent]
+    private void OnMobActionAttempt(Entity<InputMoverComponent> ent, ref MobActionAttemptEvent args)
+    {
+        // If we don't have a physics component, or have a static body type then we can't move.
+        if ((args.Required & MobCapability.Move) != 0
+            && (!PhysicsQuery.TryComp(ent, out var body) || body.BodyType == BodyType.Static))
+        {
+            args.Cancel(ent.Comp);
+        }
+    }
+
     private void OnCanMove(Entity<InputMoverComponent> entity, ref UpdateCanMoveEvent args)
     {
         // If we don't have a physics component, or have a static body type then we can't move.

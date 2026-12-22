@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Hands;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory.VirtualItem;
@@ -55,6 +56,17 @@ public sealed partial class MultiHandedItemSystem : EntitySystem
                     ("number", ent.Comp.HandsNeeded - 1),
                     ("item", ent.Owner)),
                 args.User);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMobActionTargetAttempt(Entity<MultiHandedItemComponent> ent, ref MobActionTargetAttemptEvent args)
+    {
+        if ((args.Required & MobCapability.Pickup) == 0 || _hands.CountFreeHands(args.User) >= ent.Comp.HandsNeeded)
+            return;
+
+        args.Cancel(Loc.GetString("multi-handed-item-pick-up-fail",
+            ("number", ent.Comp.HandsNeeded - 1),
+            ("item", ent.Owner)));
     }
 
     private void OnVirtualItemDeleted(Entity<MultiHandedItemComponent> ent, ref VirtualItemDeletedEvent args)

@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Systems;
@@ -40,6 +41,12 @@ public sealed partial class LegsParalyzedSystem : EntitySystem
     private void OnUnbuckled(EntityUid uid, LegsParalyzedComponent component, ref UnbuckledEvent args)
     {
         _standingSystem.Down(uid);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMobActionAttempt(Entity<LegsParalyzedComponent> ent, ref MobActionAttemptEvent args)
+    {
+        args.Add(ent.Comp, MobCondition.Immobilized);
     }
 
     private void OnUpdateCanMoveEvent(EntityUid uid, LegsParalyzedComponent component, UpdateCanMoveEvent args)

@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared.Alert;
@@ -172,6 +173,14 @@ public abstract partial class SharedBuckleSystem
     {
         if (component.Buckled)
             args.Cancel();
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMobActionAttempt(Entity<BuckleComponent> ent, ref MobActionAttemptEvent args)
+    {
+        // Someone who relays their input, such as a driver, moves something else.
+        if (ent.Comp.Buckled && !HasComp<RelayInputMoverComponent>(ent))
+            args.Add(ent.Comp, MobCondition.Immobilized);
     }
 
     private void OnBuckleUpdateCanMove(EntityUid uid, BuckleComponent component, UpdateCanMoveEvent args)

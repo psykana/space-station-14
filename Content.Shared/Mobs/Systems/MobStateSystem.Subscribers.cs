@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Actions.Events;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Buckle.Components;
@@ -67,6 +68,20 @@ public partial class MobStateSystem
             case MobState.Dead:
             case MobState.Critical:
                 args.Cancelled = true;
+                break;
+        }
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMobActionAttempt(Entity<MobStateComponent> ent, ref MobActionAttemptEvent args)
+    {
+        switch (ent.Comp.CurrentState)
+        {
+            case MobState.Critical:
+                args.Add(ent.Comp, ent.Comp.CriticalConditions);
+                break;
+            case MobState.Dead:
+                args.Add(ent.Comp, MobCondition.Unconscious);
                 break;
         }
     }

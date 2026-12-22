@@ -39,6 +39,13 @@ namespace Content.Shared.Shuttles.Systems
             ActionBlockerSystem.UpdateCanMove(uid);
         }
 
+        [SubscribeLocalEvent]
+        private void OnMobActionAttempt(Entity<PilotComponent> ent, ref MobActionAttemptEvent args)
+        {
+            if (ent.Comp.Console != null)
+                args.Add(ent.Comp, MobCondition.Immobilized);
+        }
+
         private void HandleMovementBlock(EntityUid uid, PilotComponent component, UpdateCanMoveEvent args)
         {
             if (component.LifeStage > ComponentLifeStage.Running)

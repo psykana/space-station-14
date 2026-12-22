@@ -107,6 +107,12 @@ public sealed partial class ChasmSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
+    private static void OnMobActionAttempt(Entity<ChasmFallingComponent> ent, ref MobActionAttemptEvent args)
+    {
+        args.Add(ent.Comp, MobCondition.Immobilized);
+    }
+
+    [SubscribeLocalEvent]
     private static void OnUpdateCanMove(Entity<ChasmFallingComponent> entity, ref UpdateCanMoveEvent args)
     {
         args.Cancel();

@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
@@ -130,6 +131,20 @@ public sealed partial class GuardianSystem : EntitySystem
         Del(ent.Comp.ActionEntity);
         ent.Comp.ActionEntity = null;
         Dirty(ent);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnGuardianActionAttempt(Entity<GuardianComponent> ent, ref MobActionAttemptEvent args)
+    {
+        if ((args.Required & MobCapability.Attack) != 0 && args.Target != null && args.Target == ent.Comp.Host)
+            args.Cancel(ent.Comp, Loc.GetString("guardian-attack-host"));
+    }
+
+    [SubscribeLocalEvent]
+    private void OnPilotActionTargetAttempt(Entity<GuardianHostComponent> ent, ref MechPilotRelayedEvent<MobActionTargetAttemptEvent> args)
+    {
+        if ((args.Args.Required & MobCapability.Attack) != 0 && args.Args.User == ent.Comp.HostedGuardian)
+            args.Args.Cancel(Loc.GetString("guardian-attack-host"));
     }
 
     [SubscribeLocalEvent]

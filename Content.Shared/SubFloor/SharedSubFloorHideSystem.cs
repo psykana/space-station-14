@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Audio;
 using Content.Shared.Construction.Components;
 using Content.Shared.Explosion;
@@ -72,6 +73,20 @@ namespace Content.Shared.SubFloor
         {
             if (component.BlockInteractions && component.IsUnderCover)
                 args.DamageCoefficient = 0;
+        }
+
+        [SubscribeLocalEvent]
+        private void OnMobActionTargetAttempt(Entity<SubFloorHideComponent> ent, ref MobActionTargetAttemptEvent args)
+        {
+            if (!ent.Comp.BlockInteractions || !ent.Comp.IsUnderCover)
+                return;
+
+            // No interactions with entities hidden under floor tiles, except for admins (e.g., mappers/aghosts).
+            if ((args.Required & MobCapability.Attack) != 0
+                || (args.Required & MobCapability.Interact) != 0 && !HasComp<BypassInteractionChecksComponent>(args.User))
+            {
+                args.Cancel();
+            }
         }
 
         private void OnAttackAttempt(EntityUid uid, SubFloorHideComponent component, ref GettingAttackedAttemptEvent args)

@@ -74,6 +74,31 @@ public sealed partial class VehicleSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
+    private void OnVehicleActionAttempt(Entity<VehicleComponent> ent, ref MobActionAttemptEvent args)
+    {
+        if ((args.Required & MobCapability.Move) == 0)
+            return;
+
+        var ev = new VehicleCanRunEvent(ent);
+        RaiseLocalEvent(ent, ref ev);
+        if (!ev.CanRun)
+            args.Cancel(ent.Comp);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnOperatorActionAttempt(Entity<VehicleOperatorComponent> ent, ref MobActionAttemptEvent args)
+    {
+        if (ent.Comp.Vehicle is not { } vehicleUid || !_vehicleQuery.TryComp(vehicleUid, out var vehicle))
+            return;
+
+        if ((args.Required & MobCapability.Move) != 0 && !CanOperate((vehicleUid, vehicle), ent.Owner)
+            || (args.Required & MobCapability.Attack) != 0 && vehicle.CanAttack && args.Target == vehicleUid)
+        {
+            args.Cancel(ent.Comp);
+        }
+    }
+
+    [SubscribeLocalEvent]
     private void OnVehicleUpdateCanMove(Entity<VehicleComponent> ent, ref UpdateCanMoveEvent args)
     {
         var ev = new VehicleCanRunEvent(ent);

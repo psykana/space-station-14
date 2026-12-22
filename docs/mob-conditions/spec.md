@@ -319,7 +319,7 @@ means equipping yourself, because that now asks `Interact` (R4).
 | `CuffableComponent`, cuffed | `Restrained`; `Immobilized` while pulled | on every cuff change; pull start and end | Same |
 | `GhostComponent`, can't interact | `Incorporeal` | not needed | Also stops equipping |
 | `AdminFrozenComponent` | `Incapacitated`, `Immobilized` | start, end | Also stops dropping and equipping |
-| `VentriloquistPuppetComponent` | `Incapacitated`, `Immobilized` | start; end is missing today | Also stops attacking, throwing and equipping |
+| `VentriloquistPuppetComponent` | `Incapacitated`, `Immobilized` | start; end is missing today | Also stops attacking, throwing and equipping. The client now knows too. |
 | `ReplaySpectatorComponent` (`Content.Client`) | `Incapacitated`, `Immobilized` | start, end; both missing today | Same |
 | `BuckleComponent`, buckled, not relaying input | `Immobilized` | buckle, unbuckle | Same |
 | `ClimbingComponent`, mid-climb | `Immobilized` | climb start, end | Same |

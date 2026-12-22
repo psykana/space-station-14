@@ -74,6 +74,12 @@ public abstract partial class SharedTetherGunSystem : EntitySystem
         args.Cancelled = true;
     }
 
+    [SubscribeLocalEvent]
+    private void OnMobActionAttempt(Entity<TetheredComponent> ent, ref MobActionAttemptEvent args)
+    {
+        args.Add(ent.Comp, MobCondition.Immobilized);
+    }
+
     private void OnTetheredUpdateCanMove(EntityUid uid, TetheredComponent component, UpdateCanMoveEvent args)
     {
         args.Cancel();

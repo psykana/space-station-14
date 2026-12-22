@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Damage.Components;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.GameStates;
@@ -20,6 +21,12 @@ public sealed partial class MobStateComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public MobState CurrentState = MobState.Alive; //default mobstate is always the lowest state level
+
+    /// <summary>
+    /// What is wrong with the mob while it is critical.
+    /// </summary>
+    [DataField]
+    public MobCondition CriticalConditions = MobCondition.Unconscious;
 
     [DataField, AutoNetworkedField]
     public HashSet<MobState> AllowedStates = new()

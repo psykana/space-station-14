@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Disposal.Components;
 using Content.Shared.Disposal.Holder;
 using Content.Shared.Follower;
@@ -69,6 +70,19 @@ public abstract partial class SharedBeingDisposedSystem : EntitySystem
     {
         // Remove departing followers from the disposal holder
         _disposalHolder.DetachEntity(args.Follower);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMobActionAttempt(Entity<BeingDisposedComponent> ent, ref MobActionAttemptEvent args)
+    {
+        const MobCapability blocked = MobCapability.Interact
+                                      | MobCapability.UseHeld
+                                      | MobCapability.Pickup
+                                      | MobCapability.Drop
+                                      | MobCapability.Attack;
+
+        if ((args.Required & blocked) != 0)
+            args.Cancel(ent.Comp);
     }
 
     private void OnInteractionAttempt(Entity<BeingDisposedComponent> ent, ref InteractionAttemptEvent args)

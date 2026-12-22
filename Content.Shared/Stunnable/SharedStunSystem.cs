@@ -73,6 +73,12 @@ public abstract partial class SharedStunSystem : EntitySystem
         InitializeAppearance();
     }
 
+    [SubscribeLocalEvent]
+    private void OnMobActionAttempt(Entity<StunnedComponent> ent, ref MobActionAttemptEvent args)
+    {
+        args.Add(ent.Comp, MobCondition.Incapacitated | MobCondition.Immobilized);
+    }
+
     private void OnAttemptInteract(Entity<StunnedComponent> ent, ref InteractionAttemptEvent args)
     {
         args.Cancelled = true;

@@ -1,6 +1,8 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Chat;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Popups;
+using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.StatusEffectNew;
 
 namespace Content.Shared.Speech.Muting;
@@ -11,6 +13,8 @@ namespace Content.Shared.Speech.Muting;
 public sealed partial class MutedStatusEffectSystem : EntitySystem
 {
     [Dependency] private SharedPopupSystem _popup = default!;
+
+    [Dependency] private EntityQuery<StatusEffectComponent> _statusEffectQuery = default!;
 
     /// <inheritdoc />
     public override void Initialize()
@@ -39,6 +43,13 @@ public sealed partial class MutedStatusEffectSystem : EntitySystem
 
         _popup.PopupEntity(Loc.GetString(ent.Comp.ActionPopup), args.AppliedTo, args.AppliedTo);
         args.Args.Handled = true;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMobActionAttempt(Entity<MutedStatusEffectComponent> ent, ref StatusEffectRelayedEvent<MobActionAttemptEvent> args)
+    {
+        if (_statusEffectQuery.TryComp(ent, out var effect) && effect.Applied)
+            args.Args.Add(ent.Comp, MobCondition.Silenced, ent.Comp.SpeakPopup);
     }
 
     private void OnSpeakAttempt(Entity<MutedStatusEffectComponent> ent, ref StatusEffectRelayedEvent<SpeakAttemptEvent> args)

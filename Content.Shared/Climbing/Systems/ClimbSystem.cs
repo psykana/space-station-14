@@ -145,6 +145,13 @@ public sealed partial class ClimbSystem : VirtualController
         return false;
     }
 
+    [SubscribeLocalEvent]
+    private void OnMobActionAttempt(Entity<ClimbingComponent> ent, ref MobActionAttemptEvent args)
+    {
+        if (ent.Comp.NextTransition != null)
+            args.Add(ent.Comp, MobCondition.Immobilized);
+    }
+
     private void OnMoveAttempt(EntityUid uid, ClimbingComponent component, UpdateCanMoveEvent args)
     {
         // Can't move when transition.

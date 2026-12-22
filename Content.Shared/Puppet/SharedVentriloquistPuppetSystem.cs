@@ -25,6 +25,15 @@ public abstract partial class SharedVentriloquistPuppetSystem : EntitySystem
         SubscribeLocalEvent<VentriloquistPuppetComponent, ComponentStartup>(OnStartup);
     }
 
+    [SubscribeLocalEvent]
+    private void OnMobActionAttempt(Entity<VentriloquistPuppetComponent> ent, ref MobActionAttemptEvent args)
+    {
+        args.Add(ent.Comp, MobCondition.Incapacitated | MobCondition.Immobilized);
+
+        if ((args.Required & MobCapability.Emote) != 0)
+            args.Cancel(ent.Comp);
+    }
+
     private void CancelInteract(Entity<VentriloquistPuppetComponent> ent, ref InteractionAttemptEvent args)
     {
         args.Cancelled = true;

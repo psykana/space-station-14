@@ -73,6 +73,15 @@ public sealed partial class AdminFrozenSystem : EntitySystem
         //TODO Player LOOC mute/ban. Session is in the  args, but where to store/check the muted state?
     }
 
+    [SubscribeLocalEvent]
+    private void OnMobActionAttempt(Entity<AdminFrozenComponent> ent, ref MobActionAttemptEvent args)
+    {
+        args.Add(ent.Comp, MobCondition.Incapacitated | MobCondition.Immobilized);
+
+        if (ent.Comp.Muted && (args.Required & (MobCapability.Speak | MobCapability.Emote | MobCapability.Reflex)) != 0)
+            args.Cancel(ent.Comp);
+    }
+
     private void OnAttempt(EntityUid uid, AdminFrozenComponent component, CancellableEntityEventArgs args)
     {
         args.Cancel();

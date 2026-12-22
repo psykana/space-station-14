@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Hands;
 using Content.Shared.Hands.EntitySystems;
@@ -71,6 +72,14 @@ public abstract partial class SharedVirtualItemSystem : EntitySystem
     {
         // No interactions with a virtual item, please.
         args.Handled = true;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMobActionTargetAttempt(Entity<VirtualItemComponent> ent, ref MobActionTargetAttemptEvent args)
+    {
+        // No interactions with a virtual item, please.
+        if ((args.Required & MobCapability.Interact) != 0)
+            args.Cancel();
     }
 
     private void OnGettingInteractedWithAttemptEvent(Entity<VirtualItemComponent> ent, ref GettingInteractedWithAttemptEvent args)

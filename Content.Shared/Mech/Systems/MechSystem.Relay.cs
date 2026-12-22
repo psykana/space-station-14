@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mech.Components;
 
@@ -7,6 +8,12 @@ public abstract partial class MechSystem
 {
     [SubscribeLocalEvent]
     private void OnGettingAttackedAttempt(Entity<MechComponent> ent, ref GettingAttackedAttemptEvent args)
+    {
+        RelayRefToPilot(ent, ref args);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMobActionTargetAttempt(Entity<MechComponent> ent, ref MobActionTargetAttemptEvent args)
     {
         RelayRefToPilot(ent, ref args);
     }
