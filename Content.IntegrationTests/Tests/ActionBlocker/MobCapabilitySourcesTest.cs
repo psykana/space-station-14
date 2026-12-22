@@ -145,7 +145,7 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
     [SidedDependency(Side.Client)] private readonly MobCapabilitiesSystem _cCapabilities = default!;
 
     private const MobCondition Helpless = MobCondition.Incapacitated | MobCondition.Immobilized;
-    private const MobCapability Hands =
+    private const MobCapability HandActs =
         MobCapability.Interact | MobCapability.UseHeld | MobCapability.Pickup | MobCapability.Drop;
 
     /// <summary>
@@ -251,11 +251,11 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
                 _frozen.FreezeAndMute(uid);
                 return null;
             }) { End = Remove<AdminFrozenComponent> },
-            new("in disposals", MobCondition.None, Hands | MobCapability.Attack, Add<BeingDisposedComponent>),
+            new("in disposals", MobCondition.None, HandActs | MobCapability.Attack, Add<BeingDisposedComponent>),
             new("on a kitchen spike", MobCondition.None,
                 MobCapability.UseHeld | MobCapability.Pickup | MobCapability.Drop | MobCapability.Throw | MobCapability.Attack | MobCapability.ChangeDirection,
                 Add<KitchenSpikeHookedComponent>),
-            new("blocked", MobCondition.None, Hands | MobCapability.ChangeDirection | MobCapability.Move, Add<BlockMovementComponent>)
+            new("blocked", MobCondition.None, HandActs | MobCapability.ChangeDirection | MobCapability.Move, Add<BlockMovementComponent>)
             {
                 End = Remove<BlockMovementComponent>,
             },
@@ -264,7 +264,7 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
             {
                 End = Remove<BlockMovementComponent>,
             },
-            new("blocked driver", MobCondition.None, Hands | MobCapability.ChangeDirection, uid =>
+            new("blocked driver", MobCondition.None, HandActs | MobCapability.ChangeDirection, uid =>
             {
                 Add<RelayInputMoverComponent>(uid);
                 return Add<BlockMovementComponent>(uid);
