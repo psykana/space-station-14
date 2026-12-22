@@ -41,7 +41,7 @@ Reused from `mob-conditions`:
 | 9 | Attacking and disarming | 2 | 20 | puppets can't attack; menus stop showing a pacifist's text |
 | 10 | Speech | 2, 7 | about 36 | the speech rows of A.5 |
 | 11 | Complex interaction | 2 | 16 | nothing |
-| 12 | Movement | 2 | 18 | nothing expected |
+| 12 | Movement | 2 | 18 | someone who stops driving while still strapped in stays put |
 | 13 | Cleanup | all | 53 | nothing |
 
 Steps 3, 4, 5, 9, 11 and 12 don't depend on each other. They do delete neighbouring lines in the same
@@ -191,8 +191,9 @@ server handles it like a typed line.
 
 ### Step 13. Cleanup
 
-- [ ] Move the 89 remaining calls. This is a rename and changes nothing else.
-- [ ] Delete `ActionBlockerSystem`, `OldAndNewAgree`, and `ShiverAttemptEvent` and `SweatAttemptEvent`, which
+- [x] Move the 89 remaining calls. This is a rename, except that dragging someone onto a table now asks once,
+  with them as the used item (R27).
+- [x] Delete `ActionBlockerSystem`, `OldAndNewAgree`, and `ShiverAttemptEvent` and `SweatAttemptEvent`, which
   nobody listens to.
 
 ## 4. Before a step counts as done

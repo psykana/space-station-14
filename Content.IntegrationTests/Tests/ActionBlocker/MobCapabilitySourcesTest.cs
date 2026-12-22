@@ -42,7 +42,6 @@ using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Puppet;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Silicons.StationAi;
-using Content.Shared.Sound.Components;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Stunnable;
 using Content.Shared.SubFloor;
@@ -125,7 +124,6 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
 ";
 
     [SidedDependency(Side.Server)] private readonly MobCapabilitiesSystem _capabilities = default!;
-    [SidedDependency(Side.Server)] private readonly ActionBlockerSystem _blocker = default!;
     [SidedDependency(Side.Server)] private readonly AdminFrozenSystem _frozen = default!;
     [SidedDependency(Side.Server)] private readonly SharedBuckleSystem _buckle = default!;
     [SidedDependency(Side.Server)] private readonly SharedContainerSystem _container = default!;
@@ -145,7 +143,6 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
     [SidedDependency(Side.Server)] private readonly TetherGunSystem _tether = default!;
     [SidedDependency(Side.Server)] private readonly VehicleSystem _vehicle = default!;
     [SidedDependency(Side.Client)] private readonly MobCapabilitiesSystem _cCapabilities = default!;
-    [SidedDependency(Side.Client)] private readonly ActionBlockerSystem _cBlocker = default!;
 
     private const MobCondition Helpless = MobCondition.Incapacitated | MobCondition.Immobilized;
     private const MobCapability Hands =
@@ -176,10 +173,6 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
         /// The client doesn't have what it takes to answer, because the state is only sent to its owner.
         /// </summary>
         public bool OwnerOnly;
-
-        // How the answers differ from ActionBlockerSystem's.
-        public MobCapability NewlyBlocked;
-        public MobCapability NewlyAllowed;
     }
 
     private List<Case> GetCases()
@@ -193,7 +186,6 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
             new("borg in crit", Helpless, MobCapability.None, uid => Hurt(uid, 150))
             {
                 Mob = Borg,
-                NewlyAllowed = MobCapability.Conscious | MobCapability.Speak | MobCapability.Emote,
                 End = _rejuvenate.PerformRejuvenate,
             },
             new("dead borg", MobCondition.Unconscious, MobCapability.None, uid =>
@@ -229,11 +221,7 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
             new("ghost", MobCondition.Incorporeal, MobCapability.None, Add<GhostComponent>),
             new("admin ghost", MobCondition.None, MobCapability.None, uid => Add<GhostComponent>(uid, c => c.CanGhostInteract = true)),
             new("frozen", Helpless, MobCapability.None, Add<AdminFrozenComponent>) { End = Remove<AdminFrozenComponent> },
-            new("puppet", Helpless, MobCapability.Emote, Add<VentriloquistPuppetComponent>)
-            {
-                NewlyBlocked = MobCapability.Attack,
-                End = Remove<VentriloquistPuppetComponent>,
-            },
+            new("puppet", Helpless, MobCapability.Emote, Add<VentriloquistPuppetComponent>) { End = Remove<VentriloquistPuppetComponent> },
             new("buckled", MobCondition.Immobilized, MobCapability.None, uid => Did(_buckle.TryBuckle(uid, uid, SpawnHere(Chair))))
             {
                 End = uid => _buckle.Unbuckle(uid, null),
@@ -566,6 +554,12 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
         {
             spawned.RemoveAll(pair => pair.Item1.OwnerOnly);
             Check("on the client", _cCapabilities, ToClientUid);
+
+            // The only source that exists just on the client.
+            var spectator = CSpawnAtPosition(TestMob, CEntMan.GetCoordinates(PlayerCoords));
+            CEntMan.AddComponent<ReplaySpectatorComponent>(spectator);
+            Assert.That(_cCapabilities.GetConditions(spectator), Is.EqualTo(Helpless));
+            CEntMan.DeleteEntity(spectator);
         });
         await Server.WaitPost(() =>
         {
@@ -779,58 +773,5 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
         await RunTicks(10);
         Assert.That(_capabilities.CanMove(mob));
         Assert.That(_cCapabilities.CanMove(ToClientUid(mob)));
-    }
-
-    [Test, Description("Temporary: the new system answers as the old one, except where a difference is intended.")]
-    public async Task OldAndNewAgree()
-    {
-        await AddGravity();
-        await AddAtmosphere();
-
-        await Server.WaitAssertion(() =>
-        {
-            using (Assert.EnterMultipleScope())
-            {
-                foreach (var test in GetCases())
-                {
-                    var (uid, target) = Spawn(test);
-                    Compare(test, _blocker, _capabilities, uid, target);
-                    test.End?.Invoke(uid);
-                }
-            }
-        });
-
-        // The only source that exists just on the client.
-        await RunTicks(5);
-        await Client.WaitAssertion(() =>
-        {
-            var test = new Case("replay spectator", Helpless, MobCapability.None, _ => null);
-            var uid = CSpawnAtPosition(TestMob, CEntMan.GetCoordinates(PlayerCoords));
-            CEntMan.AddComponent<ReplaySpectatorComponent>(uid);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(_cCapabilities.GetConditions(uid), Is.EqualTo(test.Adds));
-                Compare(test, _cBlocker, _cCapabilities, uid, null);
-            }
-
-            CEntMan.DeleteEntity(uid);
-        });
-    }
-
-    private static void Compare(Case test,
-        ActionBlockerSystem before,
-        MobCapabilitiesSystem now,
-        EntityUid uid,
-        EntityUid? target)
-    {
-        Same(MobCapability.Interact, before.CanInteract(uid, target), now.CanPerform(uid, MobCapability.Interact, target));
-        return;
-
-        void Same(MobCapability act, bool could, bool can)
-        {
-            var expected = (test.NewlyBlocked & act) == 0 && (could || (test.NewlyAllowed & act) != 0);
-            Assert.That(can, Is.EqualTo(expected), $"{test.Name}: {act} was {could}");
-        }
     }
 }

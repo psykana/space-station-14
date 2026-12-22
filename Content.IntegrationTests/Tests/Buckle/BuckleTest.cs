@@ -51,7 +51,6 @@ public sealed partial class BuckleTest : GameTest
   - type: Item
 ";
 
-    [SidedDependency(Side.Server)] private ActionBlockerSystem _sActionBlocker = null!;
     [SidedDependency(Side.Server)] private MobCapabilitiesSystem _sCapabilities = null!;
     [SidedDependency(Side.Server)] private SharedBuckleSystem _sBuckle = null!;
     [SidedDependency(Side.Server)] private StandingStateSystem _sStatingState = null!;
@@ -81,7 +80,7 @@ public sealed partial class BuckleTest : GameTest
                 Assert.That(buckle, Is.Not.Null);
                 Assert.That(buckle.BuckledTo, Is.Null);
                 Assert.That(buckle.Buckled, Is.False);
-                Assert.That(_sActionBlocker.CanMove(human));
+                Assert.That(_sCapabilities.CanMove(human));
                 Assert.That(_sCapabilities.CanPerform(human, MobCapability.ChangeDirection));
                 Assert.That(_sStatingState.Down(human));
                 Assert.That(_sStatingState.Stand(human));
@@ -102,7 +101,7 @@ public sealed partial class BuckleTest : GameTest
                 Assert.That(buckle.BuckledTo, Is.Not.Null);
                 Assert.That(buckle.Buckled);
 
-                Assert.That(_sActionBlocker.CanMove(human), Is.False);
+                Assert.That(_sCapabilities.CanMove(human), Is.False);
                 Assert.That(_sCapabilities.CanPerform(human, MobCapability.ChangeDirection));
                 Assert.That(_sStatingState.Down(human), Is.False);
                 Assert.That(
@@ -142,7 +141,7 @@ public sealed partial class BuckleTest : GameTest
             {
                 Assert.That(buckle.BuckledTo, Is.Null);
                 Assert.That(buckle.Buckled, Is.False);
-                Assert.That(_sActionBlocker.CanMove(human));
+                Assert.That(_sCapabilities.CanMove(human));
                 Assert.That(_sCapabilities.CanPerform(human, MobCapability.ChangeDirection));
                 Assert.That(_sStatingState.Down(human));
 
@@ -206,7 +205,7 @@ public sealed partial class BuckleTest : GameTest
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(buckle.Buckled, Is.False);
-                Assert.That(_sActionBlocker.CanMove(human));
+                Assert.That(_sCapabilities.CanMove(human));
                 Assert.That(_sCapabilities.CanPerform(human, MobCapability.ChangeDirection));
                 Assert.That(_sStatingState.Down(human));
             }

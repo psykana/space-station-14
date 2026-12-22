@@ -27,7 +27,6 @@ namespace Content.Server.Shuttles.Systems;
 public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 {
     [Dependency] private SharedMapSystem _mapSystem = default!;
-    [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private AlertsSystem _alertsSystem = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -166,7 +165,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
             !TryComp<ShuttleConsoleComponent>(uid, out var component) ||
             !this.IsPowered(uid, EntityManager) ||
             !Transform(uid).Anchored ||
-            !_blocker.CanInteract(user, uid))
+            !Capabilities.CanPerform(user, MobCapability.Interact, uid))
         {
             return false;
         }
@@ -289,7 +288,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
             if (comp.Console == null)
                 continue;
 
-            if (!_blocker.CanInteract(uid, comp.Console))
+            if (!Capabilities.CanPerform(uid, MobCapability.Interact, comp.Console))
             {
                 toRemove.Add((uid, comp));
             }
@@ -327,7 +326,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         _alertsSystem.ShowAlert(entity, pilotComponent.PilotingAlert);
 
         pilotComponent.Console = uid;
-        ActionBlockerSystem.UpdateCanMove(entity);
+        Capabilities.UpdateCanMove(entity);
         pilotComponent.Position = Transform(entity).Coordinates;
         Dirty(entity, pilotComponent);
     }

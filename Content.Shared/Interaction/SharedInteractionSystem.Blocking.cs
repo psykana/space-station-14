@@ -1,10 +1,6 @@
 using Content.Shared.ActionBlocker;
-using Content.Shared.Hands;
 using Content.Shared.Interaction.Components;
-using Content.Shared.Interaction.Events;
-using Content.Shared.Item;
 using Content.Shared.Movement.Components;
-using Content.Shared.Movement.Events;
 
 namespace Content.Shared.Interaction;
 
@@ -39,12 +35,12 @@ public partial class SharedInteractionSystem
     [SubscribeLocalEvent]
     private void OnBlockingStartup(Entity<BlockMovementComponent> ent, ref ComponentStartup args)
     {
-        _actionBlockerSystem.UpdateCanMove(ent);
+        _capabilities.UpdateCanMove(ent);
     }
 
     [SubscribeLocalEvent]
     private void OnBlockingRemove(Entity<BlockMovementComponent> ent, ref ComponentRemove args)
     {
-        _actionBlockerSystem.UpdateCanMove(ent);
+        _capabilities.UpdateCanMove(ent);
     }
 }

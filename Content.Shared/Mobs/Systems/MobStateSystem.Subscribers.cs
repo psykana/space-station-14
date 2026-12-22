@@ -4,22 +4,11 @@ using Content.Shared.Bed.Sleep;
 using Content.Shared.Buckle.Components;
 using Content.Shared.CombatMode.Pacification;
 using Content.Shared.Cuffs;
-using Content.Shared.Damage.ForceSay;
 using Content.Shared.Damage.Systems;
-using Content.Shared.Emoting;
-using Content.Shared.Hands;
 using Content.Shared.Interaction;
-using Content.Shared.Interaction.Events;
-using Content.Shared.Inventory.Events;
-using Content.Shared.Item;
 using Content.Shared.Mobs.Components;
-using Content.Shared.Movement.Events;
-using Content.Shared.Pointing;
-using Content.Shared.Pulling.Events;
-using Content.Shared.Speech;
 using Content.Shared.Standing;
 using Content.Shared.Strip.Components;
-using Content.Shared.Throwing;
 using Content.Shared.Tools.Systems;
 using System.Linq;
 using Content.Shared.Popups;
@@ -93,7 +82,7 @@ public partial class MobStateSystem
         if (_timing.ApplyingState)
             return;
 
-        _blocker.UpdateCanMove(target); //update movement anytime a state changes
+        _capabilities.UpdateCanMove(target); //update movement anytime a state changes
         switch (state)
         {
             case MobState.Alive:

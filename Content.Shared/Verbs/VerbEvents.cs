@@ -107,7 +107,7 @@ namespace Content.Shared.Verbs
         ///     Can the user physically interact?
         /// </summary>
         /// <remarks>
-        ///     This is a just a cached <see cref="ActionBlockerSystem.CanInteract"/> result. Given that many verbs need
+        ///     This is a just a cached <see cref="MobCapability.Interact"/> check. Given that many verbs need
         ///     to check this, it prevents it from having to be repeatedly called by each individual system that might
         ///     contribute a verb.
         /// </remarks>

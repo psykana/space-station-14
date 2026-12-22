@@ -5,7 +5,6 @@ using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Movement.Events;
 using Content.Shared.Throwing;
 using Content.Shared.Toggleable;
 using Robust.Shared.Audio;
@@ -23,7 +22,7 @@ namespace Content.Shared.Weapons.Misc;
 public abstract partial class SharedTetherGunSystem : EntitySystem
 {
     [Dependency] private INetManager _netManager = default!;
-    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private MobStateSystem _mob = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
@@ -219,7 +218,7 @@ public abstract partial class SharedTetherGunSystem : EntitySystem
         _physics.WakeBody(target, body: targetPhysics);
         var thrown = EnsureComp<ThrownItemComponent>(component.Tethered.Value);
         thrown.Thrower = gunUid;
-        _blocker.UpdateCanMove(target);
+        _capabilities.UpdateCanMove(target);
 
         // Invisible tether entity
         var tether = Spawn("TetherEntity", TransformSystem.GetMapCoordinates(target));
@@ -281,7 +280,7 @@ public abstract partial class SharedTetherGunSystem : EntitySystem
         _appearance.SetData(gunUid, ToggleableVisuals.Enabled, false, appearance);
 
         RemComp<TetheredComponent>(component.Tethered.Value);
-        _blocker.UpdateCanMove(component.Tethered.Value);
+        _capabilities.UpdateCanMove(component.Tethered.Value);
         component.Tethered = null;
         Dirty(gunUid, component);
     }

@@ -13,7 +13,7 @@ namespace Content.Client.Cuffs;
 
 public sealed partial class CuffableSystem : SharedCuffableSystem
 {
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private IResourceCache _cache = default!;
 
@@ -31,7 +31,7 @@ public sealed partial class CuffableSystem : SharedCuffableSystem
             return;
 
         component.CanStillInteract = cuffState.CanStillInteract;
-        _actionBlocker.UpdateCanMove(uid);
+        _capabilities.UpdateCanMove(uid);
 
         var ev = new CuffedStateChangeEvent();
         RaiseLocalEvent(uid, ref ev);

@@ -26,7 +26,7 @@ namespace Content.Server.Materials;
 public sealed partial class MaterialStorageSystem : SharedMaterialStorageSystem
 {
     [Dependency] private IAdminLogManager _adminLogger = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private StackSystem _stackSystem = default!;
@@ -63,7 +63,7 @@ public sealed partial class MaterialStorageSystem : SharedMaterialStorageSystem
         if (!TryComp<MaterialStorageComponent>(uid.Value, out var component))
             return;
 
-        if (!_actionBlocker.CanInteract(player, uid.Value))
+        if (!_capabilities.CanPerform(player, MobCapability.Interact, uid.Value))
             return;
 
         Enum? uiKey = null;

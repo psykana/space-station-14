@@ -87,7 +87,7 @@ public abstract partial class SharedDisposalUnitSystem
         // unwilling to accept that this is where they belong and don't want to accidentally climb inside.
         if (!args.CanAccess ||
             !args.CanInteract ||
-            !_actionBlocker.CanMove(args.User))
+            !_capabilities.CanMove(args.User))
         {
             return;
         }
@@ -196,7 +196,7 @@ public abstract partial class SharedDisposalUnitSystem
     {
         var currentTime = _timing.CurTime;
 
-        if (!_actionBlocker.CanMove(args.Entity))
+        if (!_capabilities.CanMove(args.Entity))
             return;
 
         if (!TryComp(args.Entity, out HandsComponent? hands) ||

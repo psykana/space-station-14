@@ -37,7 +37,6 @@ namespace Content.Shared.Disposal.Unit;
 /// </summary>
 public abstract partial class SharedDisposalUnitSystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;

@@ -102,7 +102,7 @@ public sealed partial class VehicleSystem
         if (!Resolve(vehicle, ref vehicle.Comp, false))
             return false;
 
-        if (!_actionBlocker.CanMove(toEnter))
+        if (!_capabilities.CanMove(toEnter))
             return false;
 
         if (GetOperatorOrNull(vehicle) == toEnter)

@@ -28,7 +28,7 @@ namespace Content.Shared.Bible;
 /// </summary>
 public sealed partial class BibleSystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!;
@@ -264,7 +264,7 @@ public sealed partial class BibleSystem : EntitySystem
         if (!CanSummon(ent, user))
             return;
 
-        if (!_blocker.CanInteract(user, ent))
+        if (!_capabilities.CanPerform(user, MobCapability.Interact, ent))
             return;
 
         // Make this familiar the component's summon

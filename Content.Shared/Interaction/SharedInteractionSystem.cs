@@ -55,7 +55,6 @@ namespace Content.Shared.Interaction
         [Dependency] private IGameTiming _gameTiming = default!;
         [Dependency] private ISharedAdminLogManager _adminLogger = default!;
         [Dependency] private ISharedChatManager _chat = default!;
-        [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
         [Dependency] private MobCapabilitiesSystem _capabilities = default!;
         [Dependency] private EntityLookupSystem _lookup = default!;
         [Dependency] private SharedHandsSystem _hands = default!;
@@ -152,7 +151,7 @@ namespace Content.Shared.Interaction
         {
             _uiQuery.TryComp(ev.Target, out var aUiComp);
 
-            if (!_actionBlockerSystem.CanInteract(ev.Actor, ev.Target))
+            if (!_capabilities.CanPerform(ev.Actor, MobCapability.Interact, ev.Target))
             {
                 // We permit ghosts to open uis unless explicitly blocked
                 if (ev.Message is not OpenBoundInterfaceMessage
@@ -403,7 +402,7 @@ namespace Content.Shared.Interaction
             if (_relayQuery.TryComp(user, out var relay) && relay.RelayEntity is not null)
             {
                 // TODO this needs to be handled better. This probably bypasses many complex can-interact checks in weird roundabout ways.
-                if (_actionBlockerSystem.CanInteract(user, target))
+                if (_capabilities.CanPerform(user, MobCapability.Interact, target))
                 {
                     UserInteraction(relay.RelayEntity.Value,
                         coordinates,
@@ -1050,7 +1049,7 @@ namespace Content.Shared.Interaction
             if (IsDeleted(user) || IsDeleted(used) || IsDeleted(target))
                 return false;
 
-            if (checkCanInteract && !_actionBlockerSystem.CanInteract(user, target))
+            if (checkCanInteract && !_capabilities.CanPerform(user, MobCapability.Interact, target))
                 return false;
 
             if (checkCanUse && !_capabilities.CanPerform(user, MobCapability.UseHeld, target, used))

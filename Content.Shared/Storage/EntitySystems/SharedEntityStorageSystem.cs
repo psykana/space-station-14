@@ -40,7 +40,7 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
     [Dependency] protected SharedTransformSystem TransformSystem = default!;
     [Dependency] private WeldableSystem _weldable = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
 
     public const string ContainerName = "entity_storage";
 
@@ -117,7 +117,7 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
             !HasComp<HandsComponent>(args.Entity))
             return;
 
-        if (!_actionBlocker.CanMove(args.Entity))
+        if (!_capabilities.CanMove(args.Entity))
             return;
 
         if (_timing.CurTime < component.NextInternalOpenAttempt)

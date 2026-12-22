@@ -5,7 +5,6 @@ using Content.Shared.Actions;
 using Content.Shared.Alert;
 using Content.Shared.FixedPoint;
 using Content.Shared.IdentityManagement;
-using Content.Shared.Interaction.Events;
 using Content.Shared.Popups;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Ranged.Components;

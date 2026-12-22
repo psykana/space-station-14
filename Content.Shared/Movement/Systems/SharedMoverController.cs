@@ -37,7 +37,7 @@ public abstract partial class SharedMoverController : VirtualController
     [Dependency] private IConfigurationManager _configManager = default!;
     [Dependency] protected IGameTiming Timing = default!;
     [Dependency] private ITileDefinitionManager _tileDefinitionManager = default!;
-    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -103,7 +103,7 @@ public abstract partial class SharedMoverController : VirtualController
 
     protected virtual void OnMoverStartup(Entity<InputMoverComponent> ent, ref ComponentStartup args)
     {
-        _blocker.UpdateCanMove(ent, ent.Comp);
+        _capabilities.UpdateCanMove(ent, ent.Comp);
     }
 
     public override void Shutdown()
@@ -642,7 +642,7 @@ public abstract partial class SharedMoverController : VirtualController
 
     private void OnPhysicsBodyChanged(Entity<InputMoverComponent> entity, ref PhysicsBodyTypeChangedEvent args)
     {
-        _blocker.UpdateCanMove(entity);
+        _capabilities.UpdateCanMove(entity);
     }
 
     [SubscribeLocalEvent]

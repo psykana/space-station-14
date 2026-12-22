@@ -1,5 +1,4 @@
 using Content.Shared.ActionBlocker;
-using Content.Shared.Interaction.Events;
 using Content.Shared.Mech.Components;
 
 namespace Content.Shared.Mech.Systems;

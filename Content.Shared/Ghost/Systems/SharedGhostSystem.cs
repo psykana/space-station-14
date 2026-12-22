@@ -1,13 +1,9 @@
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Managers;
 using Content.Shared.Chat;
-using Content.Shared.Emoting;
 using Content.Shared.Examine;
 using Content.Shared.Follower;
 using Content.Shared.Ghost.Components;
-using Content.Shared.Hands;
-using Content.Shared.Interaction.Events;
-using Content.Shared.Item;
 using Content.Shared.Popups;
 using Content.Shared.Tag;
 using Robust.Shared.ContentPack;

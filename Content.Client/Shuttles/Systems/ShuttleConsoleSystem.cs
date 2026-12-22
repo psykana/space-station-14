@@ -60,7 +60,7 @@ namespace Content.Client.Shuttles.Systems
             }
 
             component.Console = console;
-            ActionBlockerSystem.UpdateCanMove(uid);
+            Capabilities.UpdateCanMove(uid);
             _input.Contexts.SetActiveContext("shuttle");
         }
     }

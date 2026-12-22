@@ -13,7 +13,7 @@ namespace Content.Shared.Containers;
 public sealed partial class DragInsertContainerSystem : EntitySystem
 {
     [Dependency] private ISharedAdminLogManager _adminLog = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private ClimbSystem _climb = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
@@ -90,7 +90,7 @@ public sealed partial class DragInsertContainerSystem : EntitySystem
             return;
 
         var user = args.User;
-        if (!_actionBlocker.CanInteract(user, ent))
+        if (!_capabilities.CanPerform(user, MobCapability.Interact, ent))
             return;
 
         // Eject verb
@@ -128,7 +128,7 @@ public sealed partial class DragInsertContainerSystem : EntitySystem
 
         // Self-insert verb
         if (_container.CanInsert(user, container) &&
-            _actionBlocker.CanMove(user))
+            _capabilities.CanMove(user))
         {
             AlternativeVerb verb = new()
             {

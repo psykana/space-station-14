@@ -9,7 +9,6 @@ using Content.Shared.Buckle;
 using Content.Shared.Gravity;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Inventory;
-using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Pointing;
 using Content.Shared.Standing;

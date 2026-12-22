@@ -32,7 +32,7 @@ namespace Content.Server.Atmos.EntitySystems;
 
 public sealed partial class ServerFlammableSystem : FlammableSystem
 {
-    [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private AtmosphereSystem _atmosphereSystem = default!;
     [Dependency] private StunSystem _stunSystem = default!;
     [Dependency] private TemperatureSystem _temperatureSystem = default!;
@@ -310,7 +310,7 @@ public sealed partial class ServerFlammableSystem : FlammableSystem
         if (!Resolve(uid, ref flammable))
             return;
 
-        if (!flammable.OnFire || flammable.Resisting || !_actionBlockerSystem.CanInteract(uid, null))
+        if (!flammable.OnFire || flammable.Resisting || !_capabilities.CanPerform(uid, MobCapability.Interact))
             return;
 
         flammable.ResistCompleteTime = _timing.CurTime + flammable.ResistTime;

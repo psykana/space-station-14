@@ -17,7 +17,7 @@ public sealed partial class EscapeInventorySystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
     [Dependency] private PopupSystem _popupSystem = default!;
     [Dependency] private SharedContainerSystem _containerSystem = default!;
-    [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private SharedHandsSystem _handsSystem = default!;
 
     public override void Initialize()
@@ -34,7 +34,7 @@ public sealed partial class EscapeInventorySystem : EntitySystem
         if (!args.HasDirectionalMovement)
             return;
 
-        if (!_containerSystem.TryGetContainingContainer((uid, null, null), out var container) || !_actionBlockerSystem.CanInteract(uid, container.Owner))
+        if (!_containerSystem.TryGetContainingContainer((uid, null, null), out var container) || !_capabilities.CanPerform(uid, MobCapability.Interact, container.Owner))
             return;
 
         // Make sure there's nothing stopped the removal (like being glued)

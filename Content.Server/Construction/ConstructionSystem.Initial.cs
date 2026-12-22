@@ -26,7 +26,7 @@ namespace Content.Server.Construction
     {
         [Dependency] private InventorySystem _inventorySystem = default!;
         [Dependency] private SharedInteractionSystem _interactionSystem = default!;
-        [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+        [Dependency] private MobCapabilitiesSystem _capabilities = default!;
         [Dependency] private SharedHandsSystem _handsSystem = default!;
         [Dependency] private EntityLookupSystem _lookupSystem = default!;
         [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
@@ -352,7 +352,7 @@ namespace Content.Server.Construction
             var targetNode = constructionGraph.Nodes[constructionPrototype.TargetNode];
             var pathFind = constructionGraph.Path(startNode.Name, targetNode.Name);
 
-            if (!_actionBlocker.CanInteract(user, null))
+            if (!_capabilities.CanPerform(user, MobCapability.Interact))
                 return false;
 
             if (!HasComp<HandsComponent>(user))
@@ -480,7 +480,7 @@ namespace Content.Server.Construction
                 _beingBuilt[args.SenderSession].Remove(ev.Ack);
             }
 
-            if (!_actionBlocker.CanInteract(user, null)
+            if (!_capabilities.CanPerform(user, MobCapability.Interact)
                 || !TryComp(user, out HandsComponent? hands) || _handsSystem.GetActiveItem((user, hands)) == null)
             {
                 Cleanup();

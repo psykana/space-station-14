@@ -1,21 +1,15 @@
 using Content.Shared.ActionBlocker;
 using Content.Shared.Chat;
-using Content.Shared.Emoting;
-using Content.Shared.Interaction.Events;
-using Content.Shared.Item;
-using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Movement.Pulling.Systems;
-using Content.Shared.Speech;
-using Content.Shared.Throwing;
 
 namespace Content.Shared.Administration;
 
 // TODO deduplicate with BlockMovementComponent
 public sealed partial class AdminFrozenSystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private PullingSystem _pulling = default!;
 
     public override void Initialize()
@@ -77,11 +71,11 @@ public sealed partial class AdminFrozenSystem : EntitySystem
 
     private void OnShutdown(Entity<AdminFrozenComponent> ent, ref ComponentShutdown args)
     {
-        _blocker.UpdateCanMove(ent);
+        _capabilities.UpdateCanMove(ent);
     }
 
     private void UpdateCanMove(EntityUid uid, AdminFrozenComponent component, EntityEventArgs args)
     {
-        _blocker.UpdateCanMove(uid);
+        _capabilities.UpdateCanMove(uid);
     }
 }

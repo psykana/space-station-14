@@ -8,7 +8,6 @@ using Content.Shared.DragDrop;
 using Content.Shared.Hands.Components;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
-using Content.Shared.Movement.Events;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
@@ -31,7 +30,7 @@ namespace Content.Shared.Climbing.Systems;
 public sealed partial class ClimbSystem : VirtualController
 {
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private DamageableSystem _damageableSystem = default!;
     [Dependency] private FixtureSystem _fixtureSystem = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -111,7 +110,7 @@ public sealed partial class ClimbSystem : VirtualController
     {
         // TODO: Validate climb here
         comp.NextTransition = null;
-        _actionBlockerSystem.UpdateCanMove(uid);
+        _capabilities.UpdateCanMove(uid);
         Dirty(uid, comp);
 
         // Stop if necessary.
@@ -182,7 +181,7 @@ public sealed partial class ClimbSystem : VirtualController
 
     private void AddClimbableVerb(EntityUid uid, ClimbableComponent component, GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!args.CanAccess || !args.CanInteract || !_actionBlockerSystem.CanMove(args.User) || !component.Vaultable)
+        if (!args.CanAccess || !args.CanInteract || !_capabilities.CanMove(args.User) || !component.Vaultable)
             return;
 
         if (!TryComp(args.User, out ClimbingComponent? climbingComponent) || climbingComponent.IsClimbing || !climbingComponent.CanClimb)
@@ -320,7 +319,7 @@ public sealed partial class ClimbSystem : VirtualController
             climbing.NextTransition = _timing.CurTime + climbDuration;
 
             climbing.Direction = localDirection.Normalized() * climbing.TransitionRate;
-            _actionBlockerSystem.UpdateCanMove(uid);
+            _capabilities.UpdateCanMove(uid);
         }
 
         climbing.IsClimbing = true;
@@ -477,7 +476,7 @@ public sealed partial class ClimbSystem : VirtualController
             return false;
         }
 
-        if (!_actionBlockerSystem.CanInteract(user, target))
+        if (!_capabilities.CanPerform(user, MobCapability.Interact, target))
         {
             reason = Loc.GetString("comp-climbable-cant-interact");
             return false;
@@ -518,7 +517,7 @@ public sealed partial class ClimbSystem : VirtualController
     public bool CanVault(ClimbableComponent component, EntityUid user, EntityUid dragged, EntityUid target,
         out string reason)
     {
-        if (!_actionBlockerSystem.CanInteract(user, dragged) || !_actionBlockerSystem.CanInteract(user, target))
+        if (!_capabilities.CanPerform(user, MobCapability.Interact, target, used: dragged))
         {
             reason = Loc.GetString("comp-climbable-cant-interact");
             return false;

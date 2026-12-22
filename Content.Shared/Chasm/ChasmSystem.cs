@@ -1,6 +1,5 @@
 using Content.Shared.ActionBlocker;
 using Content.Shared.Chat;
-using Content.Shared.Movement.Events;
 using Content.Shared.StepTrigger.Systems;
 using Content.Shared.Weapons.Misc;
 using Content.Shared.Whitelist;
@@ -19,7 +18,7 @@ public sealed partial class ChasmSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!;
-    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedChatSystem _chat = default!;
@@ -115,7 +114,7 @@ public sealed partial class ChasmSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnFallingShutdown(Entity<ChasmFallingComponent> ent, ref ComponentShutdown args)
     {
-        _blocker.UpdateCanMove(ent);
+        _capabilities.UpdateCanMove(ent);
     }
     #endregion Event Handlers
 
@@ -145,7 +144,7 @@ public sealed partial class ChasmSystem : EntitySystem
         falling.FallingInto = chasm;
 
         falling.NextDeletionTime = _timing.CurTime + falling.DeletionTime;
-        _blocker.UpdateCanMove(tripper);
+        _capabilities.UpdateCanMove(tripper);
 
         if (playSound && _net.IsServer)
             _audio.PlayPvs(chasm.Comp.FallingSound, chasm);

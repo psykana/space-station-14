@@ -16,12 +16,8 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Components;
-using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory;
-using Content.Shared.Inventory.Events;
 using Content.Shared.Inventory.VirtualItem;
-using Content.Shared.Item;
-using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Popups;
 using Content.Shared.Pulling.Events;
@@ -48,7 +44,6 @@ public abstract partial class SharedCuffableSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ISharedAdminLogManager _adminLog = default!;
     [Dependency] private INetManager _net = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -126,7 +121,7 @@ public abstract partial class SharedCuffableSystem : EntitySystem
 
         component.CanStillInteract = canInteract;
         Dirty(ent);
-        _actionBlocker.UpdateCanMove(ent);
+        _capabilities.UpdateCanMove(ent);
 
         if (component.CanStillInteract)
             _alerts.ClearAlert(ent.Owner, component.CuffedAlert);
@@ -182,14 +177,14 @@ public abstract partial class SharedCuffableSystem : EntitySystem
     private void OnPullStarted(Entity<CuffableComponent> ent, ref PullStartedMessage args)
     {
         if (!ent.Comp.CanStillInteract)
-            _actionBlocker.UpdateCanMove(ent);
+            _capabilities.UpdateCanMove(ent);
     }
 
     [SubscribeLocalEvent]
     private void OnPullStopped(Entity<CuffableComponent> ent, ref PullStoppedMessage args)
     {
         if (!ent.Comp.CanStillInteract)
-            _actionBlocker.UpdateCanMove(ent);
+            _capabilities.UpdateCanMove(ent);
     }
 
     [SubscribeLocalEvent]

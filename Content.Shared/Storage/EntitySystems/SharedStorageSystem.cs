@@ -50,7 +50,7 @@ public abstract partial class SharedStorageSystem : EntitySystem
     [Dependency] protected IRobustRandom Random = default!;
     [Dependency] private ISharedAdminLogManager _adminLog = default!;
 
-    [Dependency] protected ActionBlockerSystem ActionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private EntityLookupSystem _entityLookupSystem = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private InventorySystem _inventory = default!;
@@ -1860,7 +1860,7 @@ public abstract partial class SharedStorageSystem : EntitySystem
         if (!_inventory.TryGetSlotEntity(playerEnt, slot, out var storageEnt))
             return;
 
-        if (!ActionBlocker.CanInteract(playerEnt, storageEnt))
+        if (!_capabilities.CanPerform(playerEnt, MobCapability.Interact, storageEnt))
             return;
 
         if (!UI.IsUiOpen(storageEnt.Value, StorageComponent.StorageUiKey.Key, playerEnt))
@@ -1927,7 +1927,7 @@ public abstract partial class SharedStorageSystem : EntitySystem
         if (!UI.IsUiOpen(storageUid.Value, StorageComponent.StorageUiKey.Key, playerUid))
             return false;
 
-        if (!ActionBlocker.CanInteract(playerUid, storageUid))
+        if (!_capabilities.CanPerform(playerUid, MobCapability.Interact, storageUid))
             return false;
 
         player = new(playerUid, hands);
@@ -1966,7 +1966,7 @@ public abstract partial class SharedStorageSystem : EntitySystem
         if (!TryComp(itemUid, out ItemComponent? itemComp))
             return false;
 
-        if (!ActionBlocker.CanInteract(player, itemUid))
+        if (!_capabilities.CanPerform(player, MobCapability.Interact, itemUid))
             return false;
 
         item = new(itemUid.Value, itemComp);

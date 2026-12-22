@@ -8,7 +8,7 @@ public sealed partial class UnPullOperator : HTNOperator
 {
     [Dependency] private IEntityManager _entManager = default!;
     [Dependency] private PullingSystem _pulling = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
 
     private EntityQuery<PullableComponent> _pullableQuery;
 
@@ -26,7 +26,7 @@ public sealed partial class UnPullOperator : HTNOperator
         base.Startup(blackboard);
         var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
 
-        if (_actionBlocker.CanInteract(owner, owner)) //prevents handcuffed monkeys from pulling etc.
+        if (_capabilities.CanPerform(owner, MobCapability.Interact, owner)) //prevents handcuffed monkeys from pulling etc.
             _pulling.TryStopPull(owner, _pullableQuery.GetComponent(owner), owner);
     }
 

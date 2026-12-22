@@ -19,7 +19,7 @@ public sealed partial class InstrumentBoundUserInterface : BoundUserInterface
     [Dependency] private ILocalizationManager _loc = default!;
     [Dependency] private ILogManager _logManager = default!;
     [Dependency] private InstrumentSystem _instruments = default!;
-    [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private InteractionSystem _interactionSystem = default!;
     [Dependency] private SharedContainerSystem _sharedContainerSystem = default!;
     private readonly ISawmill _sawmill = default!;
@@ -266,7 +266,7 @@ public sealed partial class InstrumentBoundUserInterface : BoundUserInterface
         if (instrument.Handheld && (conMan == null || conMan.Owner != localEntity))
             return false;
 
-        if (!_actionBlockerSystem.CanInteract(localEntity.Value, Owner))
+        if (!_capabilities.CanPerform(localEntity.Value, MobCapability.Interact, Owner))
             return false;
 
         if (!_interactionSystem.InRangeUnobstructed(localEntity.Value, Owner))

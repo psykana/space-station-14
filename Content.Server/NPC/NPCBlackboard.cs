@@ -196,8 +196,7 @@ public sealed partial class NPCBlackboard : IEnumerable<KeyValuePair<string, obj
                     return false;
                 }
 
-                var blocker = entManager.EntitySysManager.GetEntitySystem<ActionBlockerSystem>();
-                value = blocker.CanMove(owner);
+                value = entManager.System<MobCapabilitiesSystem>().CanMove(owner);
                 return true;
             }
             case FreeHands:

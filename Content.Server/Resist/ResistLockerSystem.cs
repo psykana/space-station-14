@@ -19,7 +19,7 @@ public sealed partial class ResistLockerSystem : EntitySystem
     [Dependency] private PopupSystem _popupSystem = default!;
     [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
     [Dependency] private WeldableSystem _weldable = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
 
     public override void Initialize()
     {
@@ -36,7 +36,7 @@ public sealed partial class ResistLockerSystem : EntitySystem
         if (!TryComp(uid, out EntityStorageComponent? storageComponent) || !storageComponent.OpenOnMove)
             return;
 
-        if (!_actionBlocker.CanMove(args.Entity))
+        if (!_capabilities.CanMove(args.Entity))
             return;
 
         if (TryComp<LockComponent>(uid, out var lockComponent) && lockComponent.Locked || _weldable.IsWelded(uid))

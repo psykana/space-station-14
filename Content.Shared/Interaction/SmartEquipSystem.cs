@@ -26,7 +26,7 @@ public sealed partial class SmartEquipSystem : EntitySystem
     [Dependency] private ItemSlotsSystem _slots = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
 
     /// <inheritdoc/>
@@ -88,7 +88,7 @@ public sealed partial class SmartEquipSystem : EntitySystem
         var handItem = _hands.GetActiveItem((uid, hands));
 
         // can the user interact, and is the item interactable? e.g. virtual items
-        if (!_actionBlocker.CanInteract(uid, handItem))
+        if (!_capabilities.CanPerform(uid, MobCapability.Interact, handItem))
             return;
 
         if (!TryComp<InventoryComponent>(uid, out var inventory) || !_inventory.HasSlot(uid, equipmentSlot, inventory))

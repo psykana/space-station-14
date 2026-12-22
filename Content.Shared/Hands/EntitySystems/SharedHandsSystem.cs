@@ -22,7 +22,6 @@ namespace Content.Shared.Hands.EntitySystems;
 public abstract partial class SharedHandsSystem
 {
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] protected SharedContainerSystem ContainerSystem = default!;
     [Dependency] private SharedInteractionSystem _interactionSystem = default!;
     [Dependency] private InventorySystem _inventory = default!;
@@ -572,7 +571,7 @@ public abstract partial class SharedHandsSystem
         if (!Resolve(ent, ref ent.Comp))
             return;
 
-        if (checkActionBlocker && !_actionBlocker.CanInteract(ent.Owner, null))
+        if (checkActionBlocker && !_capabilities.CanPerform(ent.Owner, MobCapability.Interact))
             return;
 
         if (ent.Comp.ActiveHandId == null || ent.Comp.Hands.Count < 2)

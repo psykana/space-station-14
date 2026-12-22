@@ -22,7 +22,7 @@ namespace Content.Server.Medical
     public sealed partial class MedicalScannerSystem : EntitySystem
     {
         [Dependency] private DeviceLinkSystem _signalSystem = default!;
-        [Dependency] private ActionBlockerSystem _blocker = default!;
+        [Dependency] private MobCapabilitiesSystem _capabilities = default!;
         [Dependency] private ClimbSystem _climbSystem = default!;
         [Dependency] private CloningConsoleSystem _cloningConsoleSystem = default!;
         [Dependency] private MobStateSystem _mobStateSystem = default!;
@@ -70,7 +70,7 @@ namespace Content.Server.Medical
 
         private void OnRelayMovement(EntityUid uid, MedicalScannerComponent scannerComponent, ref ContainerRelayMovementEntityEvent args)
         {
-            if (!_blocker.CanInteract(args.Entity, uid))
+            if (!_capabilities.CanPerform(args.Entity, MobCapability.Interact, uid))
                 return;
 
             EjectBody(uid, scannerComponent);
@@ -119,7 +119,7 @@ namespace Content.Server.Medical
             // Self-insert verb
             if (!IsOccupied(component) &&
                 CanScannerInsert(uid, args.User, component) &&
-                _blocker.CanMove(args.User))
+                _capabilities.CanMove(args.User))
             {
                 AlternativeVerb verb = new()
                 {

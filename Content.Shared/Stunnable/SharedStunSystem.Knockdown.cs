@@ -332,7 +332,7 @@ public abstract partial class SharedStunSystem
         if (entity.Comp.NextUpdate > GameTiming.CurTime)
             return false;
 
-        return Blocker.CanMove(entity);
+        return _capabilities.CanMove(entity);
     }
 
     /// <summary>

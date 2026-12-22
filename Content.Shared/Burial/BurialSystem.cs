@@ -17,7 +17,7 @@ public sealed partial class BurialSystem : EntitySystem
     [Dependency] private SharedEntityStorageSystem _storageSystem = default!;
     [Dependency] private SharedAudioSystem _audioSystem = default!;
     [Dependency] private SharedPopupSystem _popupSystem = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
 
     public override void Initialize()
     {
@@ -161,7 +161,7 @@ public sealed partial class BurialSystem : EntitySystem
         if (_doAfterSystem.IsRunning(component.HandDiggingDoAfter))
             return;
 
-        if (!_actionBlocker.CanMove(args.Entity))
+        if (!_capabilities.CanMove(args.Entity))
             return;
 
         var doAfterEventArgs = new DoAfterArgs(EntityManager, args.Entity, component.DigDelay / component.DigOutByHandModifier, new GraveDiggingDoAfterEvent(), uid, target: uid)

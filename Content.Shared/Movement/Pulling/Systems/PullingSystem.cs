@@ -42,7 +42,7 @@ public sealed partial class PullingSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private AlertsSystem _alertsSystem = default!;
     [Dependency] private MovementSpeedModifierSystem _modifierSystem = default!;
     [Dependency] private SharedJointSystem _joints = default!;
@@ -311,7 +311,7 @@ public sealed partial class PullingSystem : EntitySystem
 
         var entity = args.Entity;
 
-        if (!_blocker.CanMove(entity))
+        if (!_capabilities.CanMove(entity))
             return;
 
         TryStopPull(uid, component, user: uid);
@@ -445,7 +445,7 @@ public sealed partial class PullingSystem : EntitySystem
             return false;
         }
 
-        if (!_blocker.CanInteract(puller, pullableUid))
+        if (!_capabilities.CanPerform(puller, MobCapability.Interact, pullableUid))
         {
             return false;
         }

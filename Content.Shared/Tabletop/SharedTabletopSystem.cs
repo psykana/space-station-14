@@ -20,7 +20,7 @@ namespace Content.Shared.Tabletop;
 
 public abstract partial class SharedTabletopSystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
@@ -200,7 +200,7 @@ public abstract partial class SharedTabletopSystem : EntitySystem
             return false;
         }
 
-        return _interaction.InRangeUnobstructed(playerEntity, table.Value) && _actionBlocker.CanInteract(playerEntity, table);
+        return _interaction.InRangeUnobstructed(playerEntity, table.Value) && _capabilities.CanPerform(playerEntity, MobCapability.Interact, table);
     }
 
     protected bool CanDrag(EntityUid playerEntity, EntityUid target, [NotNullWhen(true)] out TabletopDraggableComponent? draggable)

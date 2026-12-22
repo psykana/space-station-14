@@ -76,7 +76,7 @@ public abstract partial class SharedMoverController
         targetComp.Source = uid;
         Dirty(uid, component);
         Dirty(relayEntity, targetComp);
-        _blocker.UpdateCanMove(uid);
+        _capabilities.UpdateCanMove(uid);
         UpdateMoverStatus((relayEntity, null, targetComp));
         RaiseEffectiveMoverChanged(uid, oldEffectiveMover, relayEntity);
     }
@@ -112,7 +112,7 @@ public abstract partial class SharedMoverController
         if (RelayTargetQuery.TryComp(entity.Comp.RelayEntity, out var target) && target.LifeStage <= ComponentLifeStage.Running)
             RemComp(entity.Comp.RelayEntity, target);
 
-        _blocker.UpdateCanMove(entity.Owner);
+        _capabilities.UpdateCanMove(entity.Owner);
         RaiseEffectiveMoverChanged(entity.Owner, oldEffectiveMover, entity.Owner);
     }
 

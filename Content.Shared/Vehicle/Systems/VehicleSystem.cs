@@ -11,7 +11,6 @@ using Content.Shared.Interaction.Components;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Movement.Components;
-using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Vehicle.Components;
@@ -28,7 +27,6 @@ namespace Content.Shared.Vehicle.Systems;
 /// </summary>
 public sealed partial class VehicleSystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -323,7 +321,7 @@ public sealed partial class VehicleSystem : EntitySystem
         if (_entityWhitelist.IsWhitelistFail(entity.Comp.OperatorWhitelist, uid))
             return false;
 
-        if (entity.Comp.RequiresHands && (!_handsQuery.HasComp(uid) || !_actionBlocker.CanInteract(uid, entity)))
+        if (entity.Comp.RequiresHands && (!_handsQuery.HasComp(uid) || !_capabilities.CanPerform(uid, MobCapability.Interact, entity)))
             return false;
 
         if (_handBlockerQuery.TryComp(entity, out var handBlocker) &&
@@ -372,7 +370,7 @@ public sealed partial class VehicleSystem : EntitySystem
         if (!Resolve(entity, ref entity.Comp, false))
             return;
 
-        _actionBlocker.UpdateCanMove(entity);
+        _capabilities.UpdateCanMove(entity);
         UpdateAppearance((entity, entity.Comp));
     }
 

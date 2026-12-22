@@ -1,5 +1,4 @@
 using Content.Shared.ActionBlocker;
-using Content.Shared.Movement.Events;
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.Serialization;
@@ -8,7 +7,7 @@ namespace Content.Shared.Shuttles.Systems
 {
     public abstract partial class SharedShuttleConsoleSystem : EntitySystem
     {
-        [Dependency] protected ActionBlockerSystem ActionBlockerSystem = default!;
+        [Dependency] protected MobCapabilitiesSystem Capabilities = default!;
 
         public override void Initialize()
         {
@@ -30,12 +29,12 @@ namespace Content.Shared.Shuttles.Systems
 
         protected virtual void HandlePilotShutdown(EntityUid uid, PilotComponent component, ref ComponentShutdown args)
         {
-            ActionBlockerSystem.UpdateCanMove(uid);
+            Capabilities.UpdateCanMove(uid);
         }
 
         private void OnStartup(EntityUid uid, PilotComponent component, ComponentStartup args)
         {
-            ActionBlockerSystem.UpdateCanMove(uid);
+            Capabilities.UpdateCanMove(uid);
         }
 
         [SubscribeLocalEvent]

@@ -10,7 +10,6 @@ using Content.Shared.CombatMode;
 using Content.Shared.EntityEffects;
 using Content.Shared.EntityEffects.Effects;
 using Content.Shared.Forensics.Components;
-using Content.Shared.Interaction.Events;
 using Content.Shared.Mind.Components;
 using Content.Shared.NPC.Components;
 using Content.Shared.Pointing;
