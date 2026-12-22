@@ -34,11 +34,11 @@ public sealed partial class AutoEmotePrototype : IPrototype
     public bool WithChat = true;
 
     /// <summary>
-    /// Should we ignore action blockers?
+    /// Whether this is a reflex, which happens even in crit or asleep.
     /// This does nothing if WithChat is false.
     /// </summary>
     [DataField]
-    public bool IgnoreActionBlocker;
+    public bool Reflex;
 
     /// <summary>
     /// Should we ignore whitelists and force the emote?

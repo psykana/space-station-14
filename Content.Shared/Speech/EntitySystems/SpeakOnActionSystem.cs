@@ -1,6 +1,5 @@
 using Content.Shared.Speech.Components;
 using Content.Shared.Actions.Events;
-using Content.Shared.ActionBlocker;
 using Content.Shared.Chat;
 using Content.Shared.Dataset;
 using Content.Shared.Random.Helpers;
@@ -12,7 +11,6 @@ namespace Content.Shared.Speech.EntitySystems;
 
 public sealed partial class SpeakOnActionSystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private SharedChatSystem _chat = default!;
     [Dependency] private IGameTiming _timing = default!;
 
@@ -21,10 +19,6 @@ public sealed partial class SpeakOnActionSystem : EntitySystem
     {
         var user = args.Performer;
         var random = SharedRandomExtensions.PredictedRandom(_timing, GetNetEntity(ent));
-
-        // If we can't speak, we can't speak.
-        if (!HasComp<SpeechComponent>(user) || !_actionBlocker.CanSpeak(user))
-            return;
 
         if (!random.Prob(ent.Comp.SpeakChance))
             return;

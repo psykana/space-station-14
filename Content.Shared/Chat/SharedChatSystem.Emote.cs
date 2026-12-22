@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Speech;
 using Robust.Shared.Audio;
@@ -40,7 +41,7 @@ public abstract partial class SharedChatSystem
     /// <param name="emoteId">The id of emote prototype. Should have valid <see cref="EmotePrototype.ChatMessages"/></param>
     /// <param name="hideLog">Whether this message should appear in the adminlog window, or not.</param>
     /// <param name="range">Conceptual range of transmission, if it shows in the chat window, if it shows to far-away ghosts or ghosts at all...</param>
-    /// <param name="ignoreActionBlocker">Whether emote action blocking should be ignored or not.</param>
+    /// <param name="required">What the entity must be able to do. <see cref="MobCapability.Reflex"/> for emotes it doesn't choose to make.</param>
     /// <param name="nameOverride">
     /// The name to use for the speaking entity. Usually this should just be modified via <see cref="TransformSpeakerNameEvent"/>.
     /// If this is set, the event will not get raised.
@@ -53,14 +54,14 @@ public abstract partial class SharedChatSystem
         ChatTransmitRange range = ChatTransmitRange.Normal,
         bool hideLog = false,
         string? nameOverride = null,
-        bool ignoreActionBlocker = false,
+        MobCapability required = MobCapability.Emote,
         bool forceEmote = false
     )
     {
         if (!ProtoMan.Resolve<EmotePrototype>(emoteId, out var proto))
             return false;
 
-        return TryEmoteWithChat(source, proto, range, hideLog: hideLog, nameOverride, ignoreActionBlocker: ignoreActionBlocker, forceEmote: forceEmote);
+        return TryEmoteWithChat(source, proto, range, hideLog: hideLog, nameOverride, required: required, forceEmote: forceEmote);
     }
 
     /// <summary>
@@ -69,7 +70,7 @@ public abstract partial class SharedChatSystem
     /// <param name="source">The entity that is speaking.</param>
     /// <param name="emote">The emote prototype. Should have valid <see cref="EmotePrototype.ChatMessages"/>.</param>
     /// <param name="hideLog">Whether this message should appear in the adminlog window or not.</param>
-    /// <param name="ignoreActionBlocker">Whether emote action blocking should be ignored or not.</param>
+    /// <param name="required">What the entity must be able to do. <see cref="MobCapability.Reflex"/> for emotes it doesn't choose to make.</param>
     /// <param name="range">Conceptual range of transmission, if it shows in the chat window, if it shows to far-away ghosts or ghosts at all...</param>
     /// <param name="nameOverride">
     /// The name to use for the speaking entity. Usually this should just be modified via <see cref="TransformSpeakerNameEvent"/>.
@@ -83,21 +84,21 @@ public abstract partial class SharedChatSystem
         ChatTransmitRange range = ChatTransmitRange.Normal,
         bool hideLog = false,
         string? nameOverride = null,
-        bool ignoreActionBlocker = false,
+        MobCapability required = MobCapability.Emote,
         bool forceEmote = false
     )
     {
         if (!forceEmote && !AllowedToUseEmote(source, emote))
             return false;
 
-        var didEmote = TryEmoteWithoutChat(source, emote, ignoreActionBlocker);
+        var didEmote = TryEmoteWithoutChat(source, emote, required);
 
         // check if proto has valid message for chat
         if (didEmote && emote.ChatMessages.Count != 0)
         {
             // not all emotes are loc'd, but for the ones that are we pass in entity
             var action = Loc.GetString(Random.Pick(emote.ChatMessages), ("entity", source));
-            SendEntityEmote(source, action, range, nameOverride, hideLog: hideLog, checkEmote: false, ignoreActionBlocker: ignoreActionBlocker);
+            SendEntityEmote(source, action, range, nameOverride, hideLog: hideLog, checkEmote: false);
         }
 
         return didEmote;
@@ -107,21 +108,21 @@ public abstract partial class SharedChatSystem
     /// Makes the selected entity emote using the given <see cref="EmotePrototype"/> without sending any messages to chat.
     /// </summary>
     /// <returns>True if an emote was performed. False if the emote is unavailable, cancelled, etc.</returns>
-    public bool TryEmoteWithoutChat(EntityUid uid, string emoteId, bool ignoreActionBlocker = false)
+    public bool TryEmoteWithoutChat(EntityUid uid, string emoteId, MobCapability required = MobCapability.Emote)
     {
         if (!ProtoMan.Resolve<EmotePrototype>(emoteId, out var proto))
             return false;
 
-        return TryEmoteWithoutChat(uid, proto, ignoreActionBlocker);
+        return TryEmoteWithoutChat(uid, proto, required);
     }
 
     /// <summary>
     /// Makes the selected entity emote using the given <see cref="EmotePrototype"/> without sending any messages to chat.
     /// </summary>
     /// <returns>True if an emote was performed. False if the emote is unavailable, cancelled, etc.</returns>
-    public bool TryEmoteWithoutChat(EntityUid uid, EmotePrototype proto, bool ignoreActionBlocker = false)
+    public bool TryEmoteWithoutChat(EntityUid uid, EmotePrototype proto, MobCapability required = MobCapability.Emote)
     {
-        if (!_actionBlocker.CanEmote(uid) && !ignoreActionBlocker)
+        if (!Capabilities.CanPerform(uid, required))
             return false;
 
         return TryInvokeEmoteEvent(uid, proto);
@@ -227,7 +228,7 @@ public abstract partial class SharedChatSystem
         {
             if (beforeEv.Blocker != null)
             {
-                _popup.PopupEntity(
+                Popup.PopupEntity(
                     Loc.GetString(
                         "chat-system-emote-cancelled-blocked",
                         ("emote", Loc.GetString(proto.Name).ToLower()),
@@ -239,7 +240,7 @@ public abstract partial class SharedChatSystem
             }
             else
             {
-                _popup.PopupEntity(
+                Popup.PopupEntity(
                     Loc.GetString("chat-system-emote-cancelled-generic",
                         ("emote", Loc.GetString(proto.Name).ToLower())),
                     uid,

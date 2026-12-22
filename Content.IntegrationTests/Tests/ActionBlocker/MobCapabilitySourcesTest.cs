@@ -578,8 +578,6 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
     {
         Same(MobCapability.Interact, before.CanInteract(uid, target), now.CanPerform(uid, MobCapability.Interact, target));
         Same(MobCapability.Move, before.UpdateCanMove(uid), now.CanPerform(uid, MobCapability.Move));
-        Same(MobCapability.Speak, before.CanSpeak(uid), now.CanPerform(uid, MobCapability.Speak));
-        Same(MobCapability.Emote, before.CanEmote(uid), now.CanPerform(uid, MobCapability.Emote));
         return;
 
         void Same(MobCapability act, bool could, bool can)

@@ -74,29 +74,6 @@ namespace Content.Shared.ActionBlocker
             return _capabilities.CanPerform(user, MobCapability.Interact, target);
         }
 
-        /// <summary>
-        /// Whether a player is able to speak.
-        /// This only checks if something blocks them from speaking, not if they had the ability to do so in the first place.
-        /// </summary>
-        /// <param name="uid">The mob to check.</param>
-        public bool CanSpeak(EntityUid uid)
-        {
-            // This one is used as broadcast
-            var ev = new SpeakAttemptEvent(uid);
-            RaiseLocalEvent(uid, ev, true);
-
-            return !ev.Cancelled;
-        }
-
-        public bool CanEmote(EntityUid uid)
-        {
-            // This one is used as broadcast
-            var ev = new EmoteAttemptEvent(uid);
-            RaiseLocalEvent(uid, ev, true);
-
-            return !ev.Cancelled;
-        }
-
         public bool CanShiver(EntityUid uid)
         {
             var ev = new ShiverAttemptEvent(uid);

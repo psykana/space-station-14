@@ -1,4 +1,5 @@
 using Content.Server.Chat.Systems;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Mobs;
 using Content.Shared.Speech.Muting;
 using Content.Shared.StatusEffectNew;
@@ -35,7 +36,7 @@ public sealed partial class DeathgaspSystem : SharedDeathgaspSystem
         if (_statusEffects.HasEffectComp<MutedStatusEffectComponent>(uid))
             return false;
 
-        _chat.TryEmoteWithChat(uid, component.Prototype, ignoreActionBlocker: true);
+        _chat.TryEmoteWithChat(uid, component.Prototype, required: MobCapability.Reflex);
 
         return true;
     }

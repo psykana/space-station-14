@@ -1,4 +1,7 @@
+using Content.Server.Chat.Systems;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Bed.Sleep;
+using Content.Shared.Chat;
 using Content.Shared.Damage.Events;
 using Content.Shared.Damage.ForceSay;
 using Content.Shared.Damage.Systems;
@@ -18,6 +21,8 @@ public sealed partial class DamageForceSaySystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
 
     public override void Initialize()
     {
@@ -68,17 +73,27 @@ public sealed partial class DamageForceSaySystem : EntitySystem
         // set cooldown & raise event
         ent.Comp.NextAllowedTime = _timing.CurTime + ent.Comp.Cooldown;
         RaiseNetworkEvent(new DamageForceSayEvent { Suffix = useSuffix ? suffix : null }, actor.PlayerSession);
+
+        // They may be unconscious by the time they answer.
+        // timeout is *3 ping to compensate for roundtrip + leeway
+        var grant = EnsureComp<AllowNextCritSpeechComponent>(ent);
+        grant.Timeout = _timing.CurTime + TimeSpan.FromMilliseconds(actor.PlayerSession.Ping * 3);
     }
 
-    private void AllowNextSpeech(EntityUid uid)
+    [SubscribeNetworkEvent]
+    private void OnForcedLine(ForcedLineEvent ev, EntitySessionEventArgs args)
     {
-        if (!TryComp<ActorComponent>(uid, out var actor))
+        if (args.SenderSession.AttachedEntity is not { } uid || string.IsNullOrWhiteSpace(ev.Message))
             return;
 
-        var nextCrit = EnsureComp<AllowNextCritSpeechComponent>(uid);
-
-        // timeout is *3 ping to compensate for roundtrip + leeway
-        nextCrit.Timeout = _timing.CurTime + TimeSpan.FromMilliseconds(actor.PlayerSession.Ping * 3);
+        // Without a grant, this is a line like any other.
+        var ignoring = RemComp<AllowNextCritSpeechComponent>(uid) ? MobCondition.Unconscious : MobCondition.None;
+        _chat.TrySendInGameICMessage(uid,
+            ev.Message.Trim(),
+            ev.Whisper ? InGameICChatType.Whisper : InGameICChatType.Speak,
+            ChatTransmitRange.Normal,
+            player: args.SenderSession,
+            ignoring: ignoring);
     }
 
     private void OnSleep(Entity<DamageForceSayComponent> ent, ref SleepStateChangedEvent args)
@@ -90,12 +105,12 @@ public sealed partial class DamageForceSaySystem : EntitySystem
             return;
 
         TryForceSay(ent);
-        AllowNextSpeech(ent);
     }
 
     private void OnStunned(Entity<DamageForceSayComponent> ent, ref StunnedEvent args)
     {
-        TryForceSay(ent);
+        if (_capabilities.CanPerform(ent, MobCapability.Conscious))
+            TryForceSay(ent);
     }
 
     private void OnDamageDealt(Entity<DamageForceSayComponent> ent, ref DamageDealtEvent args)
@@ -118,7 +133,8 @@ public sealed partial class DamageForceSaySystem : EntitySystem
                 return;
         }
 
-        TryForceSay(ent);
+        if (_capabilities.CanPerform(ent, MobCapability.Conscious))
+            TryForceSay(ent);
     }
 
     private void OnMobStateChanged(Entity<DamageForceSayComponent> ent, ref MobStateChangedEvent args)
@@ -129,6 +145,5 @@ public sealed partial class DamageForceSaySystem : EntitySystem
         // no suffix for the drama
         // LING IN MAI-
         TryForceSay(ent, false);
-        AllowNextSpeech(ent);
     }
 }

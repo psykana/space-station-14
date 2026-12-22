@@ -2,6 +2,7 @@ using Content.Server.Administration;
 using Content.Server.Chat.Systems;
 using Content.Server.Ghost;
 using Content.Server.Popups;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Chat;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
@@ -22,12 +23,18 @@ public sealed partial class CritMobActionsSystem : EntitySystem
     [Dependency] private DeathgaspSystem _deathgasp = default!;
     [Dependency] private GhostSystem _ghost = default!;
     [Dependency] private IServerConsoleHost _host = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private PopupSystem _popupSystem = default!;
     [Dependency] private QuickDialogSystem _quickDialog = default!;
     [Dependency] private StatusEffectsSystem _statusEffects = default!;
 
     private const int MaxLastWordsLength = 30;
+
+    /// <summary>
+    /// Being in crit is the point of last words, and even the mute get to say them.
+    /// </summary>
+    private const MobCondition LastWordsIgnoring = MobCondition.Unconscious | MobCondition.Silenced;
 
     public override void Initialize()
     {
@@ -69,7 +76,7 @@ public sealed partial class CritMobActionsSystem : EntitySystem
         if (!TryComp<ActorComponent>(uid, out var actor))
             return;
 
-        if (!_ghost.CanEntityGhost(uid))
+        if (!_ghost.CanEntityGhost(uid) || !CanSayLastWords(uid))
             return;
 
         _quickDialog.OpenDialog(actor.PlayerSession, Loc.GetString("action-name-crit-last-words"), "",
@@ -79,13 +86,12 @@ public sealed partial class CritMobActionsSystem : EntitySystem
                 if (Deleted(uid))
                     return;
 
-                // Intentionally does not check for muteness
                 if (actor.PlayerSession.AttachedEntity != uid
                     || !_mobState.IsCritical(uid))
                     return;
 
-                // Double check that they can ghost for SURE
-                if (!_ghost.CanEntityGhost(uid))
+                // Double check that they can ghost for SURE, and don't make them if nobody would hear them.
+                if (!_ghost.CanEntityGhost(uid) || !CanSayLastWords(uid))
                     return;
 
                 if (lastWords.Length > MaxLastWordsLength)
@@ -94,10 +100,19 @@ public sealed partial class CritMobActionsSystem : EntitySystem
                 }
                 lastWords += "...";
 
-                _chat.TrySendInGameICMessage(uid, lastWords, InGameICChatType.Whisper, ChatTransmitRange.Normal, checkRadioPrefix: false, ignoreActionBlocker: true);
+                _chat.TrySendInGameICMessage(uid, lastWords, InGameICChatType.Whisper, ChatTransmitRange.Normal, checkRadioPrefix: false, ignoring: LastWordsIgnoring);
                 _host.ExecuteCommand(actor.PlayerSession, "ghost");
             });
 
         args.Handled = true;
+    }
+
+    private bool CanSayLastWords(EntityUid uid)
+    {
+        if (_capabilities.CanPerform(uid, MobCapability.Speak, out var reason, ignoring: LastWordsIgnoring))
+            return true;
+
+        _popupSystem.PopupEntity(reason, uid, uid);
+        return false;
     }
 }

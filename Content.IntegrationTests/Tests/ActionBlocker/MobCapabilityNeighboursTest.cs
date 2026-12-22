@@ -124,20 +124,24 @@ public sealed class MobCapabilityNeighboursTest : GameTest
     {
         var map = await Pair.CreateTestMap();
         var mob = EntityUid.Invalid;
-        await Server.WaitAssertion(() =>
+        await Server.WaitPost(() =>
         {
             mob = SEntMan.SpawnEntity(Mob, map.GridCoords);
-            Assert.That(_sleeping.TrySleeping(mob));
-            Assert.That(_standing.IsDown(mob));
+            _sleeping.TrySleeping(mob);
+        });
+        Assert.That(_standing.IsDown(mob), "It didn't fall asleep.");
 
+        await Server.WaitPost(() =>
+        {
             var ev = new WeightlessnessChangedEvent(true);
             SEntMan.EventBus.RaiseLocalEvent(mob, ref ev);
         });
         await Pair.RunTicksSync(5);
 
-        await Server.WaitAssertion(() => Assert.That(_sleeping.TryWaking(mob, true)));
+        await Server.WaitPost(() => _sleeping.TryWaking(mob, true));
+        Assert.That(SEntMan.HasComponent<SleepingComponent>(mob), Is.False, "It didn't wake up.");
         await Pair.RunTicksSync(5);
 
-        await Server.WaitAssertion(() => Assert.That(_standing.IsDown(mob), Is.False));
+        Assert.That(_standing.IsDown(mob), Is.False, "It didn't stand up.");
     }
 }

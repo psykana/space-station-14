@@ -158,18 +158,18 @@ The smallest switch, to prove the method.
 The riskiest step. The new message for forced lines can go first, as a PR of its own: until the rest lands, the
 server handles it like a typed line.
 
-- [ ] Replace the `ignoreActionBlocker` parameters with a `MobCapability` and a `MobCondition` mask. This also
+- [x] Replace the `ignoreActionBlocker` parameters with a `MobCapability` and a `MobCondition` mask. This also
   fixes an upstream bug: `TrySendInGameICMessage` passes the bool where `SendEntityEmote` expects `hideLog`,
   so a borg's typed emoticon is missing from the admin log.
-- [ ] Check once per message (R31). `TryEmoteWithChat` checks twice today.
-- [ ] Use the mask table in R31 for typed lines, Last Words, forced lines and reflexes. Refused players are
+- [x] Check once per message (R31). `TryEmoteWithChat` checks twice today.
+- [x] Use the mask table in R31 for typed lines, Last Words, forced lines and reflexes. Refused players are
   told why.
-- [ ] Give forced lines a network message of their own (R32). It must still respect the chat rate limit, the
+- [x] Give forced lines a network message of their own (R32). It must still respect the chat rate limit, the
   selected channel and the prefix, which the chat box handles today.
-- [ ] Move the 9 calls of `CanSpeak` and `CanEmote`.
-- [ ] Delete `SpeakAttemptEvent`, `EmoteAttemptEvent`, `CheckIgnoreSpeechBlockerEvent` and
+- [x] Move the 9 calls of `CanSpeak` and `CanEmote`.
+- [x] Delete `SpeakAttemptEvent`, `EmoteAttemptEvent`, `CheckIgnoreSpeechBlockerEvent` and
   `UnblockableSpeechComponent`. In `auto_emotes.yml`, `ignoreActionBlocker` becomes `reflex`.
-- [ ] Tests: `LastWordsThroughChat`, `ForcedLineThroughChat`, `AnimalsGasp`, `CritBorg`, and
+- [x] Tests: `LastWordsThroughChat`, `ForcedLineThroughChat`, `AnimalsGasp`, `CritBorg`, and
   `CheckingChangesNothing`.
 
 ### Step 11. Complex interaction

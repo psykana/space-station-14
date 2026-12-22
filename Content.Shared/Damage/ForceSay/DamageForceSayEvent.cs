@@ -11,3 +11,13 @@ public sealed class DamageForceSayEvent : EntityEventArgs
 {
     public string? Suffix;
 }
+
+/// <summary>
+///     The client's answer to <see cref="DamageForceSayEvent"/>: what the player had typed so far.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class ForcedLineEvent(string message, bool whisper) : EntityEventArgs
+{
+    public readonly string Message = message;
+    public readonly bool Whisper = whisper;
+}

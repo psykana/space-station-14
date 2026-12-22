@@ -769,8 +769,19 @@ public sealed partial class ChatUIController : UIController
             text = $";{text}";
         }
 
+        if (_forcingLine)
+        {
+            EntityManager.EntityNetManager?.SendSystemNetworkMessage(new ForcedLineEvent(text, channel == ChatSelectChannel.Whisper));
+            return;
+        }
+
         _manager.SendMessage(text, prefixChannel == 0 ? channel : prefixChannel);
     }
+
+    /// <summary>
+    /// Whether the line being submitted is one that the player wasn't done typing.
+    /// </summary>
+    private bool _forcingLine;
 
     private void OnDamageForceSay(DamageForceSayEvent ev, EntitySessionEventArgs _)
     {
@@ -807,7 +818,9 @@ public sealed partial class ChatUIController : UIController
                 ("message", msg));
 
         chatBox.ChatInput.Input.SetText(modifiedText);
+        _forcingLine = true;
         chatBox.ChatInput.Input.ForceSubmitText();
+        _forcingLine = false;
     }
 
     private void OnChatMessage(MsgChatMessage message)

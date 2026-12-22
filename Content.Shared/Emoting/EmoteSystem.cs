@@ -2,13 +2,6 @@ namespace Content.Shared.Emoting;
 
 public sealed partial class EmoteSystem : EntitySystem
 {
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<EmoteAttemptEvent>(OnEmoteAttempt);
-    }
-
     /// <summary>
     /// Tries to enable emoting component on an entity.
     /// </summary>
@@ -23,11 +16,5 @@ public sealed partial class EmoteSystem : EntitySystem
             return;
 
         Dirty(uid, component);
-    }
-
-    private void OnEmoteAttempt(EmoteAttemptEvent args)
-    {
-        if (!TryComp(args.Uid, out EmotingComponent? emote) || !emote.Enabled)
-            args.Cancel();
     }
 }

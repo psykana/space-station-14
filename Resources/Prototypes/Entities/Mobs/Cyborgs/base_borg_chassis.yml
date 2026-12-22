@@ -152,7 +152,6 @@
     wilhelmProbability: 0
   - type: DamagedSiliconAccent
     damageAtMaxCorruption: 300
-  - type: UnblockableSpeech
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepBorg
@@ -497,7 +496,6 @@
     emoteSounds: UnisexSiliconXenoborg
     wilhelmProbability: 0
   - type: DamagedSiliconAccent
-  - type: UnblockableSpeech
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepXenoborg

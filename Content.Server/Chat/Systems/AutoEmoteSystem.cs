@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Chat;
 using Content.Shared.Chat.Prototypes;
 using Robust.Shared.Random;
@@ -48,7 +49,7 @@ public sealed partial class AutoEmoteSystem : EntitySystem
                     _chatSystem.TryEmoteWithChat(uid,
                         autoEmotePrototype.EmoteId,
                         autoEmotePrototype.HiddenFromChatWindow ? ChatTransmitRange.HideChat : ChatTransmitRange.Normal,
-                        ignoreActionBlocker: autoEmotePrototype.IgnoreActionBlocker,
+                        required: autoEmotePrototype.Reflex ? MobCapability.Reflex : MobCapability.Emote,
                         forceEmote: autoEmotePrototype.Force);
                 }
                 else

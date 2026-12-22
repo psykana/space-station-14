@@ -4,7 +4,7 @@ namespace Content.Shared.Emoting;
 
 /// <summary>
 /// Enables emoting of an entity.
-/// <seealso cref="EmoteAttemptEvent"/>
+/// <seealso cref="MobCapability.Emote"/>
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class EmotingComponent : Component

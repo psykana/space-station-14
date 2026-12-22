@@ -18,6 +18,6 @@
   emote: Gasp
   interval: 4.0 # Same interval as a full breathing cycle
   chance: 0.01 # Make it very rare
-  ignoreActionBlocker: true
+  reflex: true
   force: true
   hiddenFromChatWindow: true

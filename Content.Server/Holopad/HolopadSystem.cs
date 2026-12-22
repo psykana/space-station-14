@@ -3,6 +3,7 @@ using Content.Server.Popups;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Telephone;
 using Content.Shared.Access.Systems;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Audio;
 using Content.Shared.Chat;
 using Content.Shared.Chat.TypingIndicator;
@@ -359,8 +360,8 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
                 var ent = Identity.Entity(entity, EntityManager);
                 var name = Loc.GetString("holopad-hologram-name", ("name", ent));
 
-                // Force the emote, because if the user can do it, the hologram can too
-                _chat.TryEmoteWithChat(receiver.Comp.Hologram.Value, args.Emote, range, false, name, true, true);
+                // Force the emote, because if the user can do it, the hologram can too. It has no say in it, so it's a reflex.
+                _chat.TryEmoteWithChat(receiver.Comp.Hologram.Value, args.Emote, range, false, name, MobCapability.Reflex, true);
             }
         }
     }

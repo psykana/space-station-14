@@ -12,7 +12,7 @@ namespace Content.Shared.Chat.TypingIndicator;
 /// </summary>
 public abstract partial class SharedTypingIndicatorSystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private IGameTiming _timing = default!;
 
@@ -73,7 +73,7 @@ public abstract partial class SharedTypingIndicatorSystem : EntitySystem
         }
 
         // check if this entity can speak or emote
-        if (!_actionBlocker.CanEmote(uid.Value) && !_actionBlocker.CanSpeak(uid.Value))
+        if (!_capabilities.CanPerform(uid.Value, MobCapability.Emote) && !_capabilities.CanPerform(uid.Value, MobCapability.Speak))
         {
             // nah, make sure that typing indicator is disabled
             SetTypingIndicatorState(uid.Value, TypingIndicatorState.None);

@@ -52,10 +52,10 @@ public abstract partial class SharedChatSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] protected IRobustRandom Random = default!;
     [Dependency] private ISharedPlayerManager _player = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] protected MobCapabilitiesSystem Capabilities = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] protected SharedPopupSystem Popup = default!;
 
     /// <summary>
     /// Cache of the keycodes for faster lookup.
@@ -195,7 +195,7 @@ public abstract partial class SharedChatSystem : EntitySystem
         {
             output = SanitizeMessageCapital(input[1..].TrimStart());
             if (!quiet)
-                _popup.PopupEntity(Loc.GetString("chat-manager-no-radio-key"), source, source);
+                Popup.PopupEntity(Loc.GetString("chat-manager-no-radio-key"), source, source);
             return true;
         }
 
@@ -216,7 +216,7 @@ public abstract partial class SharedChatSystem : EntitySystem
         if (!_keyCodes.TryGetValue(channelKey, out channel) && !quiet)
         {
             var msg = Loc.GetString("chat-manager-no-such-channel", ("key", channelKey));
-            _popup.PopupEntity(msg, source, source);
+            Popup.PopupEntity(msg, source, source);
         }
 
         return true;
@@ -409,7 +409,6 @@ public abstract partial class SharedChatSystem : EntitySystem
         string? nameOverride,
         bool hideLog = false,
         bool checkEmote = true,
-        bool ignoreActionBlocker = false,
         NetUserId? author = null
         )
     { }
@@ -426,7 +425,7 @@ public abstract partial class SharedChatSystem : EntitySystem
     /// <param name="player">The player doing the speaking.</param>
     /// <param name="nameOverride">The name to use for the speaking entity. Usually this should just be modified via <see cref="TransformSpeakerNameEvent"/>. If this is set, the event will not get raised.</param>
     /// <param name="checkRadioPrefix">Whether or not <paramref name="message"/> should be parsed with consideration of radio channel prefix text at start the start.</param>
-    /// <param name="ignoreActionBlocker">If set to true, action blocker will not be considered for whether an entity can send this message.</param>
+    /// <param name="ignoring">Conditions that don't stop this line, such as <see cref="MobCondition.Unconscious"/> for last words.</param>
     public virtual void TrySendInGameICMessage(
         EntityUid source,
         string message,
@@ -437,7 +436,7 @@ public abstract partial class SharedChatSystem : EntitySystem
         ICommonSession? player = null,
         string? nameOverride = null,
         bool checkRadioPrefix = true,
-        bool ignoreActionBlocker = false)
+        MobCondition ignoring = MobCondition.None)
     { }
 
     /// <summary>
@@ -452,7 +451,7 @@ public abstract partial class SharedChatSystem : EntitySystem
     /// <param name="player">The player doing the speaking.</param>
     /// <param name="nameOverride">The name to use for the speaking entity. Usually this should just be modified via <see cref="TransformSpeakerNameEvent"/>. If this is set, the event will not get raised.</param>
     /// <param name="checkRadioPrefix">Whether or not <paramref name="message"/> should be parsed with consideration of radio channel prefix text at start the start.</param>
-    /// <param name="ignoreActionBlocker">If set to true, action blocker will not be considered for whether an entity can send this message.</param>
+    /// <param name="ignoring">Conditions that don't stop this line, such as <see cref="MobCondition.Unconscious"/> for last words.</param>
     public virtual void TrySendInGameICMessage(
         EntityUid source,
         string message,
@@ -463,7 +462,7 @@ public abstract partial class SharedChatSystem : EntitySystem
         ICommonSession? player = null,
         string? nameOverride = null,
         bool checkRadioPrefix = true,
-        bool ignoreActionBlocker = false
+        MobCondition ignoring = MobCondition.None
         )
     { }
 

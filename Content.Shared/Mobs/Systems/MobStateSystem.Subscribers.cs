@@ -31,7 +31,6 @@ public partial class MobStateSystem
     //General purpose event subscriptions. If you can avoid it register these events inside their own systems
     private void SubscribeEvents()
     {
-        SubscribeLocalEvent<MobStateComponent, EmoteAttemptEvent>(CheckAct);
         SubscribeLocalEvent<MobStateComponent, UpdateCanMoveEvent>(CheckAct);
         SubscribeLocalEvent<MobStateComponent, StandAttemptEvent>(CheckAct);
     }
@@ -155,18 +154,6 @@ public partial class MobStateSystem
             args.Multiplier /= 3;
         else if (IsCritical(target, component))
             args.Multiplier /= 2;
-    }
-
-    [SubscribeLocalEvent]
-    private void OnSpeakAttempt(EntityUid uid, MobStateComponent component, SpeakAttemptEvent args)
-    {
-        if (HasComp<AllowNextCritSpeechComponent>(uid))
-        {
-            RemCompDeferred<AllowNextCritSpeechComponent>(uid);
-            return;
-        }
-
-        CheckAct(uid, component, args);
     }
 
     private void CheckAct(EntityUid target, MobStateComponent component, CancellableEntityEventArgs args)

@@ -259,7 +259,10 @@ tick for every moving mob.
   | Typed, or spoken by code | `Speak`, or `Emote` for an emote | nothing |
   | Last Words | `Speak` | `Unconscious`, `Silenced` |
   | A forced line, while its grant lasts | `Speak` | `Unconscious` |
-  | Gasp, deathgasp, auto-emote marked `reflex` | `Reflex` | nothing |
+  | Gasp, deathgasp, auto-emote marked `reflex`, a hologram repeating its user's emote | `Reflex` | nothing |
+
+  An emoticon inside a line, such as `:)`, is an emote of its own. If both are refused, only the line says
+  why.
 
   Last Words makes the same check before it opens its dialog, because sending them also turns the player
   into a ghost. If it is refused, it shows the reason and stops.
@@ -389,7 +392,8 @@ is. `Grant` is for abilities that can end.
 | Hitting a mob that is already unconscious no longer sends off what its player was typing. The line was refused anyway. | R32 |
 | Taking off cuffs, your own or someone else's, stops if you are stunned or fall asleep midway. | R26 |
 | A failed uncuffing says what blocked it, not just that you can't. | R28 |
-| Trying to speak without being able to says so. | R28 |
+| Trying to speak or emote without being able to says so. | R28 |
+| A spell or action that fails because its user is muted no longer adds the mute's own text. | R28 |
 | Opening a menu no longer pops up a pacifist's "can't harm" text, or a station AI's "device not responding". | R8 |
 
 ## Appendix B. Tests
@@ -420,7 +424,7 @@ because a missing key returns its own name.
 | R27 | `DraggedItemIsNotTheTarget` | A station AI may act on a whitelisted device with a body as the used item. |
 | R28 | `WhoSaysWhat` | A cuffed click shows nothing. A station AI's click on a disabled device shows one popup. A held attack on a protected target shows one popup per cooldown. |
 | R29 | `PickupsExplain` | A two-handed item says why from the floor, from a bag and from an item slot. A stunned mob that fails to pick it up is told nothing, and neither is one that only checks. |
-| R31 | `LastWordsThroughChat` | Sent through `ChatSystem`: a muted mob in crit is heard, a typed line isn't, and an admin mute stops both. A fox gets no dialog and stays in its body. |
+| R28, R31 | `LastWordsThroughChat`, `AdminMuteStopsLastWords`, `FoxHasNoLastWords`, `RefusedLineSaysWhy` | Sent through `ChatSystem`: a muted mob in crit is heard, a typed line isn't, and an admin mute stops both. A fox gets no dialog and is told why. So is a player whose line is refused. |
 | R32 | `ForcedLineThroughChat` | Sent through `ChatSystem`: an emote doesn't spend the grant, the forced line is heard once, and the next one isn't. |
 | R33 | `AnimalsGasp` | A cat, which has no `EmotingComponent`, gasps in crit. It doesn't once admin-muted. |
 | R34 | `CritBorg` | A crit borg talks and points but can't interact or move. Dead, it can do none of these. |

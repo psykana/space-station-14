@@ -1,7 +1,6 @@
 using Content.Server.Chat.Systems;
 using Content.Server.Power.Components;
 using Content.Server.Vocalization.Components;
-using Content.Shared.ActionBlocker;
 using Content.Shared.Chat;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -15,7 +14,6 @@ namespace Content.Server.Vocalization.Systems;
 /// </summary>
 public sealed partial class VocalizationSystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -82,11 +80,6 @@ public sealed partial class VocalizationSystem : EntitySystem
             return;
 
         // default to local chat if no other system handles the event
-        // first check if the entity can speak
-        if (!_actionBlocker.CanSpeak(entity))
-            return;
-
-        // send the message
         _chat.TrySendInGameICMessage(entity, message, InGameICChatType.Speak, entity.Comp.HideChat ? ChatTransmitRange.HideChat : ChatTransmitRange.Normal);
     }
 

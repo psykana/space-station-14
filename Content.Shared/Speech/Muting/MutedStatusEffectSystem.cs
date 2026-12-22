@@ -19,7 +19,6 @@ public sealed partial class MutedStatusEffectSystem : EntitySystem
     /// <inheritdoc />
     public override void Initialize()
     {
-        SubscribeLocalEvent<MutedStatusEffectComponent, StatusEffectRelayedEvent<SpeakAttemptEvent>>(OnSpeakAttempt);
         SubscribeLocalEvent<MutedStatusEffectComponent, StatusEffectRelayedEvent<EmoteEvent>>(OnEmote);
         SubscribeLocalEvent<MutedStatusEffectComponent, StatusEffectRelayedEvent<EmoteActionEvent>>(OnEmoteAction);
     }
@@ -50,17 +49,5 @@ public sealed partial class MutedStatusEffectSystem : EntitySystem
     {
         if (_statusEffectQuery.TryComp(ent, out var effect) && effect.Applied)
             args.Args.Add(ent.Comp, MobCondition.Silenced, ent.Comp.SpeakPopup);
-    }
-
-    private void OnSpeakAttempt(Entity<MutedStatusEffectComponent> ent, ref StatusEffectRelayedEvent<SpeakAttemptEvent> args)
-    {
-        if (args.Args.Cancelled)
-            return;
-
-        var target = args.Args.Uid;
-
-        _popup.PopupEntity(Loc.GetString(ent.Comp.SpeakPopup), target, target);
-
-        args.Args.Cancel();
     }
 }

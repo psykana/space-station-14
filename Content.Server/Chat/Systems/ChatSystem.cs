@@ -38,7 +38,6 @@ public sealed partial class ChatSystem : SharedChatSystem
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IAdminLogManager _adminLogger = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private ServerStationSystem _stationSystem = default!;
     [Dependency] private MobStateSystem _mobStateSystem = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -130,9 +129,9 @@ public sealed partial class ChatSystem : SharedChatSystem
         ICommonSession? player = null,
         string? nameOverride = null,
         bool checkRadioPrefix = true,
-        bool ignoreActionBlocker = false)
+        MobCondition ignoring = MobCondition.None)
     {
-        TrySendInGameICMessage(source, message, desiredType, hideChat ? ChatTransmitRange.HideChat : ChatTransmitRange.Normal, hideLog, shell, player, nameOverride, checkRadioPrefix, ignoreActionBlocker);
+        TrySendInGameICMessage(source, message, desiredType, hideChat ? ChatTransmitRange.HideChat : ChatTransmitRange.Normal, hideLog, shell, player, nameOverride, checkRadioPrefix, ignoring);
     }
 
     /// <inheritdoc />
@@ -146,7 +145,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         ICommonSession? player = null,
         string? nameOverride = null,
         bool checkRadioPrefix = true,
-        bool ignoreActionBlocker = false
+        MobCondition ignoring = MobCondition.None
         )
     {
         if (HasComp<GhostComponent>(source))
@@ -167,8 +166,6 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         if (!CanSendInGame(message, shell, player))
             return;
-
-        ignoreActionBlocker = CheckIgnoreSpeechBlocker(source, ignoreActionBlocker);
 
         // this method is a disaster
         // every second i have to spend working with this code is fucking agony
@@ -201,7 +198,9 @@ public sealed partial class ChatSystem : SharedChatSystem
         // Was there an emote in the message? If so, send it.
         if (player != null && emoteStr != message && emoteStr != null)
         {
-            SendEntityEmote(source, emoteStr, range, nameOverride, ignoreActionBlocker);
+            // If text follows, that says why.
+            if (CanSend(source, MobCapability.Emote, string.IsNullOrEmpty(message) ? player : null))
+                SendEntityEmote(source, emoteStr, range, nameOverride, hideLog);
         }
 
         // This can happen if the entire string is sanitized out.
@@ -213,24 +212,42 @@ public sealed partial class ChatSystem : SharedChatSystem
         {
             if (TryProcessRadioMessage(source, message, out var modMessage, out var channel))
             {
-                SendEntityWhisper(source, modMessage, range, channel, nameOverride, hideLog, ignoreActionBlocker);
+                if (CanSend(source, MobCapability.Speak, player, ignoring))
+                    SendEntityWhisper(source, modMessage, range, channel, nameOverride, hideLog);
                 return;
             }
         }
+
+        if (!CanSend(source, desiredType == InGameICChatType.Emote ? MobCapability.Emote : MobCapability.Speak, player, ignoring))
+            return;
 
         // Otherwise, send whatever type.
         switch (desiredType)
         {
             case InGameICChatType.Speak:
-                SendEntitySpeak(source, message, range, nameOverride, hideLog, ignoreActionBlocker);
+                SendEntitySpeak(source, message, range, nameOverride, hideLog);
                 break;
             case InGameICChatType.Whisper:
-                SendEntityWhisper(source, message, range, null, nameOverride, hideLog, ignoreActionBlocker);
+                SendEntityWhisper(source, message, range, null, nameOverride, hideLog);
                 break;
             case InGameICChatType.Emote:
-                SendEntityEmote(source, message, range, nameOverride, hideLog: hideLog, ignoreActionBlocker: ignoreActionBlocker);
+                SendEntityEmote(source, message, range, nameOverride, hideLog: hideLog);
                 break;
         }
+    }
+
+    /// <summary>
+    /// Whether an entity can send a line. If a player sent it, tells them why not.
+    /// </summary>
+    private bool CanSend(EntityUid source, MobCapability required, ICommonSession? player, MobCondition ignoring = MobCondition.None)
+    {
+        if (Capabilities.CanPerform(source, required, out var reason, ignoring: ignoring))
+            return true;
+
+        if (player != null)
+            Popup.PopupEntity(reason, source, player);
+
+        return false;
     }
 
     /// <inheritdoc />

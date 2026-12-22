@@ -17,13 +17,9 @@ public sealed partial class ChatSystem
         string originalMessage,
         ChatTransmitRange range,
         string? nameOverride,
-        bool hideLog = false,
-        bool ignoreActionBlocker = false
+        bool hideLog = false
         )
     {
-        if (!_actionBlocker.CanSpeak(source) && !ignoreActionBlocker)
-            return;
-
         var message = TransformSpeech(source, originalMessage);
 
         if (message.Length == 0)
@@ -90,13 +86,9 @@ public sealed partial class ChatSystem
         ChatTransmitRange range,
         RadioChannelPrototype? channel,
         string? nameOverride,
-        bool hideLog = false,
-        bool ignoreActionBlocker = false
+        bool hideLog = false
         )
     {
-        if (!_actionBlocker.CanSpeak(source) && !ignoreActionBlocker)
-            return;
-
         var message = TransformSpeech(source, FormattedMessage.RemoveMarkupOrThrow(originalMessage));
         if (message.Length == 0)
             return;
@@ -180,13 +172,9 @@ public sealed partial class ChatSystem
         string? nameOverride,
         bool hideLog = false,
         bool checkEmote = true,
-        bool ignoreActionBlocker = false,
         NetUserId? author = null
         )
     {
-        if (!_actionBlocker.CanEmote(source) && !ignoreActionBlocker)
-            return;
-
         // get the entity's apparent name (if no override provided).
         var ent = Identity.Entity(source, EntityManager);
         string name = FormattedMessage.EscapeText(nameOverride ?? Name(ent));
