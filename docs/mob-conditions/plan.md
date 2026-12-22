@@ -51,15 +51,15 @@ source files, so do them one after another on one branch.
 
 ### Step 1. Core
 
-- [ ] `ActionBlocker/MobCondition.cs`: both enums (spec §3).
-- [ ] `ActionBlocker/MobActionEvents.cs`: both events. `Add`, `Grant`, `Revoke` and `Cancel` ignore a source
+- [x] `ActionBlocker/MobCondition.cs`: both enums (spec §3).
+- [x] `ActionBlocker/MobActionEvents.cs`: both events. `Add`, `Grant`, `Revoke` and `Cancel` ignore a source
   whose life stage is `Stopping` or later (R19).
-- [ ] `ActionBlocker/MobCapabilitiesSystem.cs`: `CanPerform`, `GetConditions` and `GetBlocked`, with the marker
+- [x] `ActionBlocker/MobCapabilitiesSystem.cs`: `CanPerform`, `GetConditions` and `GetBlocked`, with the marker
   lookup (R11), the container rule (R22) and the depth limit (R15). A check allocates nothing unless it
   returns a reason.
-- [ ] `mob-conditions.ftl`: a line for every condition and capability.
-- [ ] Tests: `ConditionTable`, `EveryMemberHasText`, `NoSourcesMeansDefaults`, `GrantAndRevoke`,
-  `BadRequestsFail`. They use a source that exists only in the tests. No game source grants anything yet.
+- [x] `mob-conditions.ftl`: a line for every condition and capability.
+- [x] Tests: `ConditionTable`, `EveryMemberHasText`, `NoSourcesMeansDefaults`, `GrantAndRevoke`,
+  `BadRequestsFail`, `MaskForgivesOnlyWhatItNames`, `UserIsAlwaysAsked`, `ReasonOrder`. They use a source that exists only in the tests. No game source grants anything yet.
 
 ### Step 2. Sources and rules
 
@@ -67,8 +67,8 @@ source files, so do them one after another on one branch.
 - [ ] The status-effect relay (R21) and the mech's relay to its pilot.
 - [ ] `MobStateComponent.CriticalConditions`, set on both borg chassis in `base_borg_chassis.yml` (R34).
 - [ ] `ZombieComponent` revokes `Complex`. Zombification keeps removing the marker until step 11.
-- [ ] Tests: `EverySourceDeclares`, `EveryRuleCancels`, `MaskForgivesOnlyWhatItNames`, `UserIsAlwaysAsked`,
-  `ReasonOrder`, `PendingEffectIsSilent`, and the temporary `OldAndNewAgree`.
+- [ ] Tests: `EverySourceDeclares`, `EveryRuleCancels`, `PendingEffectIsSilent`, and the temporary
+  `OldAndNewAgree`.
 
 `OldAndNewAgree` expects exactly these differences:
 

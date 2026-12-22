@@ -1,0 +1,21 @@
+mob-condition-blocked-unconscious = You can't do that while unconscious.
+mob-condition-blocked-incorporeal = You can't do that without a body.
+mob-condition-blocked-incapacitated = You can't do that while incapacitated.
+mob-condition-blocked-restrained = You can't do that while restrained.
+mob-condition-blocked-immobilized = You can't do that while immobilized.
+mob-condition-blocked-silenced = You can't speak right now!
+
+mob-capability-lacking-interact = You can't interact with things.
+mob-capability-lacking-conscious = You can't do that.
+mob-capability-lacking-useheld = You can't use items.
+mob-capability-lacking-pickup = You can't pick things up.
+mob-capability-lacking-drop = You can't drop things.
+mob-capability-lacking-throw = You can't throw things.
+mob-capability-lacking-attack = You can't attack.
+mob-capability-lacking-disarm = You can't disarm anyone.
+mob-capability-lacking-changedirection = You can't turn.
+mob-capability-lacking-move = You can't move.
+mob-capability-lacking-speak = You can't speak.
+mob-capability-lacking-emote = You can't emote.
+mob-capability-lacking-reflex = You can't do that.
+mob-capability-lacking-complex = You lack the dexterity to do that.
