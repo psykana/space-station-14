@@ -6,7 +6,7 @@ namespace Content.Shared.Inventory;
 
 public sealed partial class SelfEquipOnlySystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -38,7 +38,7 @@ public sealed partial class SelfEquipOnlySystem : EntitySystem
         if (TryComp<ClothingComponent>(ent, out var clothing) && (clothing.Slots & args.SlotFlags) == SlotFlags.NONE)
             return;
 
-        if (ent.Comp.UnequipRequireConscious && !_actionBlocker.CanConsciouslyPerformAction(args.UnEquipTarget))
+        if (ent.Comp.UnequipRequireConscious && !_capabilities.CanPerform(args.UnEquipTarget, MobCapability.Conscious))
             return;
         args.Cancel();
     }

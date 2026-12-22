@@ -25,7 +25,6 @@ public abstract partial class SharedBeingDisposedSystem : EntitySystem
         SubscribeLocalEvent<BeingDisposedComponent, EntityStartedFollowingEvent>(OnStartedFollowing);
         SubscribeLocalEvent<BeingDisposedComponent, EntityStoppedFollowingEvent>(OnStoppedFollowing);
 
-        SubscribeLocalEvent<BeingDisposedComponent, InteractionAttemptEvent>(OnInteractionAttempt);
         SubscribeLocalEvent<BeingDisposedComponent, AttackAttemptEvent>(OnAttackAttempt);
     }
 
@@ -83,12 +82,6 @@ public abstract partial class SharedBeingDisposedSystem : EntitySystem
 
         if ((args.Required & blocked) != 0)
             args.Cancel(ent.Comp);
-    }
-
-    private void OnInteractionAttempt(Entity<BeingDisposedComponent> ent, ref InteractionAttemptEvent args)
-    {
-        // Prevent interactions while travelling through disposals
-        args.Cancelled = true;
     }
 
     private void OnAttackAttempt(Entity<BeingDisposedComponent> ent, ref AttackAttemptEvent args)

@@ -21,6 +21,7 @@ namespace Content.Shared.ActionBlocker
     [UsedImplicitly]
     public sealed partial class ActionBlockerSystem : EntitySystem
     {
+        [Dependency] private MobCapabilitiesSystem _capabilities = default!;
         [Dependency] private SharedContainerSystem _container = default!;
 
         [Dependency] private EntityQuery<ComplexInteractionComponent> _complexInteractionQuery = default!;
@@ -71,36 +72,7 @@ namespace Content.Shared.ActionBlocker
         /// <returns></returns>
         public bool CanInteract(EntityUid user, EntityUid? target)
         {
-            if (!CanConsciouslyPerformAction(user))
-                return false;
-
-            var ev = new InteractionAttemptEvent(user, target);
-            RaiseLocalEvent(user, ref ev);
-
-            if (ev.Cancelled)
-                return false;
-
-            if (target == null || target == user)
-                return true;
-
-            var targetEv = new GettingInteractedWithAttemptEvent(user, target);
-            RaiseLocalEvent(target.Value, ref targetEv);
-
-            return !targetEv.Cancelled;
-        }
-
-        /// <summary>
-        /// Whether a user conscious to perform an action.
-        /// </summary>
-        /// <remarks>
-        /// This should be used when you want a much more permissive check than <see cref="CanInteract"/>
-        /// </remarks>
-        public bool CanConsciouslyPerformAction(EntityUid user)
-        {
-            var ev = new ConsciousAttemptEvent(user);
-            RaiseLocalEvent(user, ref ev);
-
-            return !ev.Cancelled;
+            return _capabilities.CanPerform(user, MobCapability.Interact, target);
         }
 
         /// <summary>

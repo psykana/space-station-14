@@ -534,7 +534,6 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
         EntityUid? target)
     {
         Same(MobCapability.Interact, before.CanInteract(uid, target), now.CanPerform(uid, MobCapability.Interact, target));
-        Same(MobCapability.Conscious, before.CanConsciouslyPerformAction(uid), now.CanPerform(uid, MobCapability.Conscious));
         Same(MobCapability.Attack, before.CanAttack(uid, target), now.CanPerform(uid, MobCapability.Attack, target));
         Same(MobCapability.Disarm,
             before.CanAttack(uid, target, disarm: true),

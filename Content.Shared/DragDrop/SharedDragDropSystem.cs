@@ -5,7 +5,7 @@ namespace Content.Shared.DragDrop;
 
 public abstract partial class SharedDragDropSystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
 
     public override void Initialize()
@@ -24,7 +24,7 @@ public abstract partial class SharedDragDropSystem : EntitySystem
 
         var user = args.SenderSession.AttachedEntity;
 
-        if (user == null || !_actionBlockerSystem.CanInteract(user.Value, target))
+        if (user == null || !_capabilities.CanPerform(user.Value, MobCapability.Interact, target, dragged))
             return;
 
         // must be in range of both the target and the object they are drag / dropping

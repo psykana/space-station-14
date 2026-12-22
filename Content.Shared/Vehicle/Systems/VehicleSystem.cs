@@ -29,6 +29,7 @@ namespace Content.Shared.Vehicle.Systems;
 public sealed partial class VehicleSystem : EntitySystem
 {
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedContainerSystem _container = default!;
@@ -362,7 +363,7 @@ public sealed partial class VehicleSystem : EntitySystem
              _hands.GetHandCount((uid, hands)) < handBlocker.BlockedHands))
             return false;
 
-        return _actionBlocker.CanConsciouslyPerformAction(uid);
+        return _capabilities.CanPerform(uid, MobCapability.Conscious);
     }
 
     /// <summary>

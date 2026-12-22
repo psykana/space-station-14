@@ -25,7 +25,6 @@ public abstract partial class SharedStationAiSystem
         SubscribeLocalEvent<StationAiWhitelistComponent, BoundUserInterfaceMessageAttempt>(OnMessageAttempt);
         SubscribeLocalEvent<StationAiWhitelistComponent, GetVerbsEvent<AlternativeVerb>>(OnTargetVerbs);
 
-        SubscribeLocalEvent<StationAiHeldComponent, InteractionAttemptEvent>(OnHeldInteraction);
         SubscribeLocalEvent<StationAiHeldComponent, AttemptRelayActionComponentChangeEvent>(OnHeldRelay);
         SubscribeLocalEvent<StationAiHeldComponent, JumpToCoreEvent>(OnCoreJump);
 
@@ -133,28 +132,18 @@ public abstract partial class SharedStationAiSystem
 
     private void OnMessageAttempt(Entity<StationAiWhitelistComponent> ent, ref BoundUserInterfaceMessageAttempt ev)
     {
-        if (ev.Actor == ev.Target)
+        if (ev.Actor == ev.Target || !TryComp(ev.Actor, out StationAiHeldComponent? aiComp))
             return;
 
-        if (TryComp(ev.Actor, out StationAiHeldComponent? aiComp) &&
-           (!TryComp(ev.Target, out StationAiWhitelistComponent? whitelistComponent) ||
-            !ValidateAi((ev.Actor, aiComp))))
-        {
-            // Don't allow the AI to interact with anything that isn't powered.
-            if (!PowerReceiver.IsPowered(ev.Target))
-            {
-                ShowDeviceNotRespondingPopup(ev.Actor);
-                ev.Cancel();
-                return;
-            }
+        // Don't allow the AI to interact with anything that it isn't allowed to (ex. AI wire is cut)
+        if (ent.Comp.Enabled && ValidateAi((ev.Actor, aiComp)))
+            return;
 
-            // Don't allow the AI to interact with anything that it isn't allowed to (ex. AI wire is cut)
-            if (whitelistComponent is { Enabled: false })
-            {
-                ShowDeviceNotRespondingPopup(ev.Actor);
-            }
-            ev.Cancel();
-        }
+        // Don't allow the AI to interact with anything that isn't powered.
+        if (!ent.Comp.Enabled || !PowerReceiver.IsPowered(ev.Target))
+            ShowDeviceNotRespondingPopup(ev.Actor);
+
+        ev.Cancel();
     }
 
     [SubscribeLocalEvent]
@@ -168,19 +157,6 @@ public abstract partial class SharedStationAiSystem
             args.Cancel(ent.Comp);
         else if (!whitelist.Enabled)
             args.Cancel(ent.Comp, Loc.GetString("ai-device-not-responding"));
-    }
-
-    private void OnHeldInteraction(Entity<StationAiHeldComponent> ent, ref InteractionAttemptEvent args)
-    {
-        // Cancel if it's not us or something with a whitelist, or whitelist is disabled.
-        args.Cancelled = (!TryComp(args.Target, out StationAiWhitelistComponent? whitelistComponent)
-                          || !whitelistComponent.Enabled)
-                         && ent.Owner != args.Target
-                         && args.Target != null;
-        if (whitelistComponent is { Enabled: false })
-        {
-            ShowDeviceNotRespondingPopup(ent.Owner);
-        }
     }
 
     private void OnTargetVerbs(Entity<StationAiWhitelistComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)

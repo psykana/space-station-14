@@ -31,6 +31,7 @@ public abstract partial class SharedStunSystem : EntitySystem
     [Dependency] protected IGameTiming GameTiming = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] protected ActionBlockerSystem Blocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] protected AlertsSystem Alerts = default!;
     [Dependency] private EntityWhitelistSystem _entityWhitelist = default!;
     [Dependency] private MovementSpeedModifierSystem _movementSpeedModifier = default!;
@@ -49,7 +50,6 @@ public abstract partial class SharedStunSystem : EntitySystem
 
         // Attempt event subscriptions.
         SubscribeLocalEvent<StunnedComponent, UpdateCanMoveEvent>(OnMoveAttempt);
-        SubscribeLocalEvent<StunnedComponent, InteractionAttemptEvent>(OnAttemptInteract);
         SubscribeLocalEvent<StunnedComponent, AttackAttemptEvent>(OnAttempt);
         SubscribeLocalEvent<StunnedComponent, IsEquippingAttemptEvent>(OnEquipAttempt);
         SubscribeLocalEvent<StunnedComponent, IsUnequippingAttemptEvent>(OnUnequipAttempt);
@@ -72,11 +72,6 @@ public abstract partial class SharedStunSystem : EntitySystem
     private void OnMobActionAttempt(Entity<StunnedComponent> ent, ref MobActionAttemptEvent args)
     {
         args.Add(ent.Comp, MobCondition.Incapacitated | MobCondition.Immobilized);
-    }
-
-    private void OnAttemptInteract(Entity<StunnedComponent> ent, ref InteractionAttemptEvent args)
-    {
-        args.Cancelled = true;
     }
 
     private void OnMobStateChanged(EntityUid uid, MobStateComponent component, MobStateChangedEvent args)

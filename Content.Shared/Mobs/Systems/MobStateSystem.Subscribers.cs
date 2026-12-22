@@ -56,18 +56,6 @@ public partial class MobStateSystem
     }
 
     [SubscribeLocalEvent]
-    private void CheckConcious(Entity<MobStateComponent> ent, ref ConsciousAttemptEvent args)
-    {
-        switch (ent.Comp.CurrentState)
-        {
-            case MobState.Dead:
-            case MobState.Critical:
-                args.Cancelled = true;
-                break;
-        }
-    }
-
-    [SubscribeLocalEvent]
     private void OnMobActionAttempt(Entity<MobStateComponent> ent, ref MobActionAttemptEvent args)
     {
         switch (ent.Comp.CurrentState)

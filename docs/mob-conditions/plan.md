@@ -102,14 +102,14 @@ The smallest switch, to prove the method.
 
 ### Step 5. Interacting and being conscious
 
-- [ ] `ActionBlockerSystem.CanInteract` forwards to `CanPerform(user, Interact, target)`.
-- [ ] Move the 6 calls of `CanConsciouslyPerformAction`.
-- [ ] `SharedInteractionSystem` shows the reason for a click, except a condition's. The station AI's handler
+- [x] `ActionBlockerSystem.CanInteract` forwards to `CanPerform(user, Interact, target)`.
+- [x] Move the 6 calls of `CanConsciouslyPerformAction`.
+- [x] `SharedInteractionSystem` shows the reason for a click, except a condition's. The station AI's handler
   stops showing "device not responding" itself.
-- [ ] `DragDropSystem.ValidDragDrop` passes the dragged entity as `used`, instead of raising the target's
+- [x] `DragDropSystem.ValidDragDrop` passes the dragged entity as `used`, instead of raising the target's
   event by hand (R27).
-- [ ] Delete `InteractionAttemptEvent`, `GettingInteractedWithAttemptEvent` and `ConsciousAttemptEvent`.
-- [ ] Tests: `DraggedItemIsNotTheTarget`, and the click cases of `WhoSaysWhat`.
+- [x] Delete `InteractionAttemptEvent`, `GettingInteractedWithAttemptEvent` and `ConsciousAttemptEvent`.
+- [x] Tests: `DraggedItemIsNotTheTarget`, and the click cases of `WhoSaysWhat`.
 
 ### Step 6. Uncuffing
 

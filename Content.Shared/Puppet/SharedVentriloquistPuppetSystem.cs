@@ -15,7 +15,6 @@ public abstract partial class SharedVentriloquistPuppetSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<VentriloquistPuppetComponent, InteractionAttemptEvent>(CancelInteract);
         SubscribeLocalEvent<VentriloquistPuppetComponent, UpdateCanMoveEvent>(Cancel);
         SubscribeLocalEvent<VentriloquistPuppetComponent, EmoteAttemptEvent>(Cancel);
         SubscribeLocalEvent<VentriloquistPuppetComponent, ComponentStartup>(OnStartup);
@@ -28,11 +27,6 @@ public abstract partial class SharedVentriloquistPuppetSystem : EntitySystem
 
         if ((args.Required & MobCapability.Emote) != 0)
             args.Cancel(ent.Comp);
-    }
-
-    private void CancelInteract(Entity<VentriloquistPuppetComponent> ent, ref InteractionAttemptEvent args)
-    {
-        args.Cancelled = true;
     }
 
     private void OnStartup(EntityUid uid, VentriloquistPuppetComponent component, ComponentStartup args)

@@ -20,7 +20,6 @@ public sealed partial class AdminFrozenSystem : EntitySystem
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<AdminFrozenComponent, InteractionAttemptEvent>(OnInteractAttempt);
         SubscribeLocalEvent<AdminFrozenComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<AdminFrozenComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<AdminFrozenComponent, UpdateCanMoveEvent>(OnUpdateCanMove);
@@ -40,11 +39,6 @@ public sealed partial class AdminFrozenSystem : EntitySystem
         var comp = EnsureComp<AdminFrozenComponent>(uid);
         comp.Muted = true;
         Dirty(uid, comp);
-    }
-
-    private void OnInteractAttempt(Entity<AdminFrozenComponent> ent, ref InteractionAttemptEvent args)
-    {
-        args.Cancelled = true;
     }
 
     private void OnSpeakAttempt(EntityUid uid, AdminFrozenComponent component, SpeakAttemptEvent args)

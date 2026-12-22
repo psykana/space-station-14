@@ -83,13 +83,6 @@ public abstract partial class SharedCuffableSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void CheckInteract(Entity<CuffableComponent> ent, ref InteractionAttemptEvent args)
-    {
-        if (!ent.Comp.CanStillInteract)
-            args.Cancelled = true;
-    }
-
-    [SubscribeLocalEvent]
     private void OnUncuffAttempt(ref UncuffAttemptEvent args)
     {
         if (args.Cancelled)

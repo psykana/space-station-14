@@ -431,12 +431,13 @@ namespace Content.Shared.Interaction
             if (altInteract && target != null)
             {
                 // Perform alternative interactions, using context menu verbs.
-                // These perform their own range, can-interact, and accessibility checks.
+                // These perform their own range, can-interact, and accessibility checks, but without telling the user.
+                CanClick(user, target);
                 AltInteract(user, target.Value);
                 return;
             }
 
-            if (checkCanInteract && !_actionBlockerSystem.CanInteract(user, target))
+            if (checkCanInteract && !CanClick(user, target))
                 return;
 
             // Check if interacted entity is in the same container, the direct child, or direct parent of the user.
@@ -1171,7 +1172,7 @@ namespace Content.Shared.Interaction
             if (checkUseDelay && delayComponent != null && _useDelay.IsDelayed((used, delayComponent)))
                 return false;
 
-            if (checkCanInteract && !_actionBlockerSystem.CanInteract(user, used))
+            if (checkCanInteract && !CanClick(user, used))
                 return false;
 
             if (checkAccess && !InRangeUnobstructed(user, used))
@@ -1233,7 +1234,7 @@ namespace Content.Shared.Interaction
             if (checkUseDelay && delayComponent != null && _useDelay.IsDelayed((used, delayComponent)))
                 return true; // if the item is on cooldown, we consider this handled.
 
-            if (checkCanInteract && !_actionBlockerSystem.CanInteract(user, used))
+            if (checkCanInteract && !CanClick(user, used))
                 return false;
 
             if (checkCanUse && !_capabilities.CanPerform(user, MobCapability.UseHeld, used: used))
@@ -1273,6 +1274,21 @@ namespace Content.Shared.Interaction
             return true;
         }
         #endregion
+
+        /// <summary>
+        /// Whether a user can interact with what they clicked. Tells them why not, unless it is because of their
+        /// own condition.
+        /// </summary>
+        private bool CanClick(EntityUid user, EntityUid? target)
+        {
+            if (_capabilities.CanPerform(user, MobCapability.Interact, out var reason, target))
+                return true;
+
+            if (reason != null && !_capabilities.IsBlockedByCondition(user, MobCapability.Interact))
+                _popupSystem.PopupCursor(reason, user);
+
+            return false;
+        }
 
         public void DroppedInteraction(EntityUid user, EntityUid item)
         {

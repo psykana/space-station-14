@@ -42,7 +42,6 @@ public abstract partial class SharedVirtualItemSystem : EntitySystem
         SubscribeLocalEvent<VirtualItemComponent, BeingUnequippedAttemptEvent>(OnBeingUnequippedAttempt);
 
         SubscribeLocalEvent<VirtualItemComponent, BeforeRangedInteractEvent>(OnBeforeRangedInteract);
-        SubscribeLocalEvent<VirtualItemComponent, GettingInteractedWithAttemptEvent>(OnGettingInteractedWithAttemptEvent);
 
         SubscribeLocalEvent<VirtualItemComponent, GetUsedEntityEvent>(OnGetUsedEntity);
     }
@@ -80,12 +79,6 @@ public abstract partial class SharedVirtualItemSystem : EntitySystem
         // No interactions with a virtual item, please.
         if ((args.Required & MobCapability.Interact) != 0)
             args.Cancel();
-    }
-
-    private void OnGettingInteractedWithAttemptEvent(Entity<VirtualItemComponent> ent, ref GettingInteractedWithAttemptEvent args)
-    {
-        // No interactions with a virtual item, please.
-        args.Cancelled = true;
     }
 
     private void OnGetUsedEntity(Entity<VirtualItemComponent> ent, ref GetUsedEntityEvent args)

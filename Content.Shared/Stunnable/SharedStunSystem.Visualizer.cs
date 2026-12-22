@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Mobs;
 using Robust.Shared.Serialization;
@@ -17,7 +18,7 @@ public abstract partial class SharedStunSystem
         if (!Resolve(entity, ref entity.Comp2, false))
             return false;
 
-        return Blocker.CanConsciouslyPerformAction(entity);
+        return _capabilities.CanPerform(entity, MobCapability.Conscious);
     }
 
     private void OnStunMobStateChanged(Entity<StunVisualsComponent> entity, ref MobStateChangedEvent args)
@@ -40,7 +41,7 @@ public abstract partial class SharedStunSystem
         if (Appearance.TryGetData<bool>(entity, StunVisuals.SeeingStars, out var stars, entity.Comp) && stars)
             return;
 
-        if (!Blocker.CanConsciouslyPerformAction(entity))
+        if (!_capabilities.CanPerform(entity, MobCapability.Conscious))
             return;
 
         Appearance.SetData(entity, StunVisuals.SeeingStars, true);

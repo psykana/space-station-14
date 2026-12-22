@@ -31,7 +31,6 @@ public abstract partial class SharedGhostSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<GhostComponent, InteractionAttemptEvent>(OnAttemptInteract);
         SubscribeLocalEvent<GhostComponent, EmoteAttemptEvent>(OnAttempt);
         SubscribeLocalEvent<GhostComponent, ExaminedEvent>(OnGhostExamine);
     }
@@ -51,12 +50,6 @@ public abstract partial class SharedGhostSystem : EntitySystem
     {
         if (!ent.Comp.CanGhostInteract)
             args.Add(ent.Comp, MobCondition.Incorporeal);
-    }
-
-    private void OnAttemptInteract(Entity<GhostComponent> ent, ref InteractionAttemptEvent args)
-    {
-        if (!ent.Comp.CanGhostInteract)
-            args.Cancelled = true;
     }
 
     private void OnAttempt(EntityUid uid, GhostComponent component, CancellableEntityEventArgs args)

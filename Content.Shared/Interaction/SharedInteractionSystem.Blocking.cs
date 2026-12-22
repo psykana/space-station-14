@@ -37,13 +37,6 @@ public partial class SharedInteractionSystem
     }
 
     [SubscribeLocalEvent]
-    private void CancelInteractEvent(Entity<BlockMovementComponent> ent, ref InteractionAttemptEvent args)
-    {
-        if (ent.Comp.BlockInteraction)
-            args.Cancelled = true;
-    }
-
-    [SubscribeLocalEvent]
     private void OnMoveAttempt(Entity<BlockMovementComponent> ent, ref UpdateCanMoveEvent args)
     {
         // If we're relaying then don't cancel.

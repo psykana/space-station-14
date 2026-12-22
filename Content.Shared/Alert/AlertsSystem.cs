@@ -11,6 +11,7 @@ public abstract partial class AlertsSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
 
     [Dependency] private EntityQuery<AlertsComponent> _alertsQuery = default!;
     private FrozenDictionary<ProtoId<AlertPrototype>, AlertPrototype> _typeToAlert = default!;
@@ -379,7 +380,7 @@ public abstract partial class AlertsSystem : EntitySystem
         if (alert.ClickEvent is not { } clickEvent)
             return false;
 
-        if ((alert.CheckConsciousness && !_actionBlocker.CanConsciouslyPerformAction(user))
+        if ((alert.CheckConsciousness && !_capabilities.CanPerform(user, MobCapability.Conscious))
             || (alert.CheckCanInteract && !_actionBlocker.CanInteract(user, null)))
             return false;
 

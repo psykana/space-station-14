@@ -390,7 +390,7 @@ is. `Grant` is for abilities that can end.
 | Uncuffing yourself stops if you are stunned or fall asleep midway. | R26 |
 | A failed uncuffing says what blocked it, not just that you can't. | R28 |
 | Trying to speak without being able to says so. | R28 |
-| Opening a menu no longer pops up a pacifist's "can't harm" text. | R8 |
+| Opening a menu no longer pops up a pacifist's "can't harm" text, or a station AI's "device not responding". | R8 |
 
 ## Appendix B. Tests
 

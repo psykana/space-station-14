@@ -69,7 +69,6 @@ public sealed partial class SleepingSystem : EntitySystem
         SubscribeLocalEvent<SleepingComponent, CanSeeAttemptEvent>(OnSeeAttempt);
         SubscribeLocalEvent<SleepingComponent, PointAttemptEvent>(OnPointAttempt);
         SubscribeLocalEvent<SleepingComponent, SlipAttemptEvent>(OnSlip);
-        SubscribeLocalEvent<SleepingComponent, ConsciousAttemptEvent>(OnConsciousAttempt);
         SubscribeLocalEvent<SleepingComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<SleepingComponent, GetVerbsEvent<AlternativeVerb>>(AddWakeVerb);
         SubscribeLocalEvent<SleepingComponent, InteractHandEvent>(OnInteractHand);
@@ -200,11 +199,6 @@ public sealed partial class SleepingSystem : EntitySystem
     private void OnSlip(Entity<SleepingComponent> ent, ref SlipAttemptEvent args)
     {
         args.NoSlip = true;
-    }
-
-    private void OnConsciousAttempt(Entity<SleepingComponent> ent, ref ConsciousAttemptEvent args)
-    {
-        args.Cancelled = true;
     }
 
     private void OnStunEndAttempt(Entity<SleepingComponent> ent, ref StunEndAttemptEvent args)
