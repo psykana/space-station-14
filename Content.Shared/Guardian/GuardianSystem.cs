@@ -148,42 +148,6 @@ public sealed partial class GuardianSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnGuardianAttackAttempt(Entity<GuardianComponent> ent, ref AttackAttemptEvent args)
-    {
-        if (args.Cancelled || args.Target != ent.Comp.Host)
-            return;
-
-        if (_timing.CurTime >= ent.Comp.LastAttackPopupTime + ent.Comp.AttackPopupDelay)
-        {
-            _popup.PopupCursor(Loc.GetString("guardian-attack-host"), ent.Owner, PopupType.LargeCaution);
-        }
-        ent.Comp.LastAttackPopupTime = _timing.CurTime;
-
-        args.Cancel();
-    }
-
-    [SubscribeLocalEvent]
-    private void OnPilotAttackAttempt(Entity<GuardianHostComponent> ent,
-        ref MechPilotRelayedEvent<GettingAttackedAttemptEvent> args)
-    {
-        if (args.Args.Cancelled || args.Args.Attacker != ent.Comp.HostedGuardian)
-            return;
-
-        if (_guardianQuery.TryComp(args.Args.Attacker, out var guardian))
-        {
-            if (_timing.CurTime >= guardian.LastAttackPopupTime + guardian.AttackPopupDelay)
-            {
-                _popup.PopupCursor(Loc.GetString("guardian-attack-host"),
-                    args.Args.Attacker,
-                    PopupType.LargeCaution);
-            }
-            guardian.LastAttackPopupTime = _timing.CurTime;
-        }
-
-        args.Args.Cancelled = true;
-    }
-
-    [SubscribeLocalEvent]
     private void ToggleGuardian(Entity<GuardianHostComponent> ent)
     {
         if (!_guardianQuery.TryComp(ent.Comp.HostedGuardian, out var guardianComponent))

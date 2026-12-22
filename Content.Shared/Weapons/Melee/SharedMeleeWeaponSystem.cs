@@ -53,7 +53,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
     [Dependency] private INetManager _netMan = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] protected ISharedAdminLogManager AdminLogger = default!;
-    [Dependency] protected ActionBlockerSystem Blocker = default!;
+    [Dependency] protected MobCapabilitiesSystem Capabilities = default!;
     [Dependency] protected DamageableSystem Damageable = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private InventorySystem _inventory = default!;
@@ -84,6 +84,11 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
     /// If an attack is released within this buffer it's assumed to be full damage.
     /// </summary>
     public const float GracePeriod = 0.05f;
+
+    /// <summary>
+    /// How long to wait before telling a user again that they can't attack the same target.
+    /// </summary>
+    private static readonly TimeSpan RefusalPopupCooldown = TimeSpan.FromSeconds(3);
 
     public override void Initialize()
     {
@@ -385,6 +390,28 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
     }
 
     /// <summary>
+    /// Whether a user can attack with a weapon. Tells them why not, unless it is because of their own condition.
+    /// </summary>
+    private bool CanAttack(EntityUid user, Entity<MeleeWeaponComponent> weapon, EntityUid? target = null, bool disarm = false)
+    {
+        var required = disarm ? MobCapability.Attack | MobCapability.Disarm : MobCapability.Attack;
+        if (Capabilities.CanPerform(user, required, out var reason, target, weapon))
+            return true;
+
+        if (reason == null || Capabilities.IsBlockedByCondition(user, required))
+            return false;
+
+        // Holding the attack button tries again every tick.
+        if (target == weapon.Comp.LastRefusedTarget && Timing.CurTime < weapon.Comp.NextRefusalPopup)
+            return false;
+
+        weapon.Comp.LastRefusedTarget = target;
+        weapon.Comp.NextRefusalPopup = Timing.CurTime + RefusalPopupCooldown;
+        PopupSystem.PopupEntity(reason, user, user);
+        return false;
+    }
+
+    /// <summary>
     /// Called when a windup is finished and an attack is tried.
     /// </summary>
     /// <returns>True if attack successful</returns>
@@ -408,7 +435,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                     return false;
                 }
 
-                if (!Blocker.CanAttack(user, target, (weaponUid, weapon)))
+                if (!CanAttack(user, (weaponUid, weapon), target))
                     return false;
 
                 // Can't self-attack if you're the weapon
@@ -423,11 +450,11 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                     return false;
                 }
 
-                if (!Blocker.CanAttack(user, target, (weaponUid, weapon), true))
+                if (!CanAttack(user, (weaponUid, weapon), target, disarm: true))
                     return false;
                 break;
             default:
-                if (!Blocker.CanAttack(user, weapon: (weaponUid, weapon)))
+                if (!CanAttack(user, (weaponUid, weapon)))
                     return false;
                 break;
         }
@@ -714,7 +741,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             // primarily because this was an untargeted wideswing: if a subscriber to that event cared about
             // the potential target (such as for pacifism), they need to be made aware of the target here.
             // In that case, just continue.
-            if (!Blocker.CanAttack(user, entity, (weapon, component)))
+            if (!CanAttack(user, (weapon, component), entity))
             {
                 filteredTargets.Add(entity);
                 continue;

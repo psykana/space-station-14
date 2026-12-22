@@ -69,7 +69,6 @@ public abstract partial class SharedCuffableSystem : EntitySystem
         base.Initialize();
         InitializeRelay();
 
-        SubscribeLocalEvent<CuffableComponent, AttackAttemptEvent>(CheckAct);
     }
 
     [SubscribeLocalEvent]
@@ -812,12 +811,6 @@ public abstract partial class SharedCuffableSystem : EntitySystem
     }
 
     #region ActionBlocker
-
-    private void CheckAct(EntityUid uid, CuffableComponent component, CancellableEntityEventArgs args)
-    {
-        if (!component.CanStillInteract)
-            args.Cancel();
-    }
 
     #endregion
 

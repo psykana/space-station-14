@@ -22,6 +22,7 @@ namespace Content.Shared.Execution;
 public sealed partial class SharedExecutionSystem : EntitySystem
 {
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -118,7 +119,7 @@ public sealed partial class SharedExecutionSystem : EntitySystem
             return false;
 
         // You must be able to attack people to execute
-        if (!_actionBlocker.CanAttack(attacker, victim))
+        if (!_capabilities.CanPerform(attacker, MobCapability.Attack, victim))
             return false;
 
         // The victim must be incapacitated to be executed

@@ -191,6 +191,20 @@ public sealed partial class MeleeWeaponComponent : Component
     /// </summary>
     [ViewVariables(VVAccess.ReadOnly)]
     public int UndamagedSwings = 0;
+
+    /// <summary>
+    /// The last target that the user was told they can't attack, so that holding the attack button doesn't spam popups.
+    /// <remarks>The client and the server each keep their own; therefore not networked.</remarks>
+    /// </summary>
+    [ViewVariables(VVAccess.ReadOnly)]
+    public EntityUid? LastRefusedTarget;
+
+    /// <summary>
+    /// When the user can be told so again about <see cref="LastRefusedTarget"/>.
+    /// <remarks>The client and the server each keep their own; therefore not networked.</remarks>
+    /// </summary>
+    [ViewVariables(VVAccess.ReadOnly), AutoPausedField]
+    public TimeSpan NextRefusalPopup;
 }
 
 /// <summary>

@@ -131,18 +131,6 @@ public sealed partial class VehicleSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnOperatorAttackAttempt(Entity<VehicleOperatorComponent> ent, ref AttackAttemptEvent args)
-    {
-        if (ent.Comp.Vehicle is not { } vehicleUid ||
-            !_vehicleQuery.TryComp(vehicleUid, out var vehicle) ||
-            !vehicle.CanAttack ||
-            args.Target != vehicleUid)
-            return;
-
-        args.Cancel();
-    }
-
-    [SubscribeLocalEvent]
     private void OnVehicleShutdown(Entity<VehicleComponent> ent, ref ComponentShutdown args)
     {
         if (_timing.ApplyingState)

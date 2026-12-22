@@ -41,6 +41,7 @@ using Content.Shared.Vehicle.Components;
 using Content.Shared.Vehicle.Systems;
 using Content.Shared.Weapons.Misc;
 using Content.Shared.Zombies;
+using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Physics;
@@ -100,6 +101,7 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
     [SidedDependency(Side.Server)] private readonly ActionBlockerSystem _blocker = default!;
     [SidedDependency(Side.Server)] private readonly AdminFrozenSystem _frozen = default!;
     [SidedDependency(Side.Server)] private readonly SharedBuckleSystem _buckle = default!;
+    [SidedDependency(Side.Server)] private readonly SharedContainerSystem _container = default!;
     [SidedDependency(Side.Server)] private readonly CuffableSystem _cuffable = default!;
     [SidedDependency(Side.Server)] private readonly DamageableSystem _damageable = default!;
     [SidedDependency(Side.Server)] private readonly MobThresholdSystem _thresholds = default!;
@@ -470,6 +472,47 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
         });
     }
 
+    [Test, Description("Nobody can hit something inside a container. From inside one, you can hit only the outermost, unless you pilot it.")]
+    public async Task AttackThroughContainers()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var bystander = SpawnHere(TestMob);
+            var hidden = SpawnHere(TestMob);
+            var bag = SpawnHere(TestItem);
+            var locker = SpawnHere(TestItem);
+            Did(_container.Insert(hidden, _container.EnsureContainer<Container>(bag, "test")));
+            Did(_container.Insert(bag, _container.EnsureContainer<Container>(locker, "test")));
+
+            var pilot = SpawnHere(TestMob);
+            var mech = Drive(pilot);
+            Did(_container.Insert(pilot, _container.GetContainer(mech, "mech-pilot-slot")));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(CanHit(bystander, locker), "bystander, locker");
+                Assert.That(CanHit(bystander, bag), Is.False, "bystander, bag");
+                Assert.That(CanHit(bystander, hidden), Is.False, "bystander, hidden");
+                Assert.That(CanHit(hidden, locker), "hidden, locker");
+                Assert.That(CanHit(hidden, bag), Is.False, "hidden, bag");
+                Assert.That(CanHit(hidden, bystander), Is.False, "hidden, bystander");
+                Assert.That(CanHit(hidden, null), "hidden, nobody");
+
+                Assert.That(CanHit(pilot, bystander), "pilot, bystander");
+                Assert.That(CanHit(pilot, mech), Is.False, "pilot, mech");
+                Assert.That(CanHit(pilot, hidden), Is.False, "pilot, hidden");
+                Assert.That(CanHit(bystander, mech), "bystander, mech");
+                Assert.That(CanHit(bystander, pilot), Is.False, "bystander, pilot");
+            }
+        });
+        return;
+
+        bool CanHit(EntityUid user, EntityUid? target)
+        {
+            return _capabilities.CanPerform(user, MobCapability.Attack, target);
+        }
+    }
+
     [Test, Description("A status effect that hasn't started yet says nothing.")]
     public async Task PendingEffectIsSilent()
     {
@@ -534,20 +577,14 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
         EntityUid? target)
     {
         Same(MobCapability.Interact, before.CanInteract(uid, target), now.CanPerform(uid, MobCapability.Interact, target));
-        Same(MobCapability.Attack, before.CanAttack(uid, target), now.CanPerform(uid, MobCapability.Attack, target));
-        Same(MobCapability.Disarm,
-            before.CanAttack(uid, target, disarm: true),
-            now.CanPerform(uid, MobCapability.Attack | MobCapability.Disarm, target),
-            MobCapability.Attack);
         Same(MobCapability.Move, before.UpdateCanMove(uid), now.CanPerform(uid, MobCapability.Move));
         Same(MobCapability.Speak, before.CanSpeak(uid), now.CanPerform(uid, MobCapability.Speak));
         Same(MobCapability.Emote, before.CanEmote(uid), now.CanPerform(uid, MobCapability.Emote));
         return;
 
-        void Same(MobCapability act, bool could, bool can, MobCapability? listedAs = null)
+        void Same(MobCapability act, bool could, bool can)
         {
-            var listed = listedAs ?? act;
-            var expected = (test.NewlyBlocked & listed) == 0 && (could || (test.NewlyAllowed & listed) != 0);
+            var expected = (test.NewlyBlocked & act) == 0 && (could || (test.NewlyAllowed & act) != 0);
             Assert.That(can, Is.EqualTo(expected), $"{test.Name}: {act} was {could}");
         }
     }

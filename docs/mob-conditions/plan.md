@@ -146,12 +146,12 @@ The smallest switch, to prove the method.
 
 ### Step 9. Attacking and disarming
 
-- [ ] Move the 7 calls of `CanAttack`. A disarm asks `Attack | Disarm`. The weapon is `used`.
-- [ ] `SharedMeleeWeaponSystem` shows the reason, except a condition's. The repeat limit moves from
+- [x] Move the 7 calls of `CanAttack`. A disarm asks `Attack | Disarm`. The weapon is `used`.
+- [x] `SharedMeleeWeaponSystem` shows the reason, except a condition's. The repeat limit moves from
   `PacifiedComponent` and `GuardianComponent` to two fields on `MeleeWeaponComponent` that aren't networked.
   `PacifiedComponent` keeps its own for guns.
-- [ ] Delete `AttackAttemptEvent` and `GettingAttackedAttemptEvent`. `CanAttackFromContainerEvent` stays.
-- [ ] Tests: `AttackThroughContainers`, and the melee cases of `WhoSaysWhat`.
+- [x] Delete `AttackAttemptEvent` and `GettingAttackedAttemptEvent`. `CanAttackFromContainerEvent` stays.
+- [x] Tests: `AttackThroughContainers`, and the melee cases of `WhoSaysWhat`.
 
 ### Step 10. Speech
 

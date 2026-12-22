@@ -15,7 +15,6 @@ public sealed partial class ReplaySpectatorSystem
     {
         // Block most interactions to avoid mispredicts
         // This **shouldn't** be required, but just in case.
-        SubscribeLocalEvent<ReplaySpectatorComponent, AttackAttemptEvent>(OnAttempt);
         SubscribeLocalEvent<ReplaySpectatorComponent, UpdateCanMoveEvent>(OnUpdateCanMove);
         SubscribeLocalEvent<ReplaySpectatorComponent, PullAttemptEvent>(OnPullAttempt);
     }
@@ -24,11 +23,6 @@ public sealed partial class ReplaySpectatorSystem
     private void OnMobActionAttempt(Entity<ReplaySpectatorComponent> ent, ref MobActionAttemptEvent args)
     {
         args.Add(ent.Comp, MobCondition.Incapacitated | MobCondition.Immobilized);
-    }
-
-    private void OnAttempt(EntityUid uid, ReplaySpectatorComponent component, CancellableEntityEventArgs args)
-    {
-        args.Cancel();
     }
 
     private void OnUpdateCanMove(EntityUid uid, ReplaySpectatorComponent component, CancellableEntityEventArgs args)

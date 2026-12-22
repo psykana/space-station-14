@@ -24,7 +24,6 @@ public sealed partial class AdminFrozenSystem : EntitySystem
         SubscribeLocalEvent<AdminFrozenComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<AdminFrozenComponent, UpdateCanMoveEvent>(OnUpdateCanMove);
         SubscribeLocalEvent<AdminFrozenComponent, PullAttemptEvent>(OnPullAttempt);
-        SubscribeLocalEvent<AdminFrozenComponent, AttackAttemptEvent>(OnAttempt);
         SubscribeLocalEvent<AdminFrozenComponent, EmoteAttemptEvent>(OnEmoteAttempt);
         SubscribeLocalEvent<AdminFrozenComponent, SpeakAttemptEvent>(OnSpeakAttempt);
         SubscribeLocalEvent<AdminFrozenComponent, InGameOocMessageAttemptEvent>(OnInGameOocMessageAttempt);
@@ -70,11 +69,6 @@ public sealed partial class AdminFrozenSystem : EntitySystem
 
         if (ent.Comp.Muted && (args.Required & (MobCapability.Speak | MobCapability.Emote | MobCapability.Reflex)) != 0)
             args.Cancel(ent.Comp);
-    }
-
-    private void OnAttempt(EntityUid uid, AdminFrozenComponent component, CancellableEntityEventArgs args)
-    {
-        args.Cancel();
     }
 
     private void OnPullAttempt(EntityUid uid, AdminFrozenComponent component, PullAttemptEvent args)

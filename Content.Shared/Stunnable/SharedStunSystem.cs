@@ -50,7 +50,6 @@ public abstract partial class SharedStunSystem : EntitySystem
 
         // Attempt event subscriptions.
         SubscribeLocalEvent<StunnedComponent, UpdateCanMoveEvent>(OnMoveAttempt);
-        SubscribeLocalEvent<StunnedComponent, AttackAttemptEvent>(OnAttempt);
         SubscribeLocalEvent<MobStateComponent, MobStateChangedEvent>(OnMobStateChanged);
 
         // New Status Effect subscriptions
@@ -379,11 +378,6 @@ public abstract partial class SharedStunSystem : EntitySystem
         if (stunned.LifeStage > ComponentLifeStage.Running)
             return;
 
-        args.Cancel();
-    }
-
-    private void OnAttempt(EntityUid uid, StunnedComponent stunned, CancellableEntityEventArgs args)
-    {
         args.Cancel();
     }
 

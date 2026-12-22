@@ -141,13 +141,6 @@ public sealed partial class DnaImprintEntityEffectSystem : EntityEffectSystem<HT
     }
 
     [SubscribeLocalEvent]
-    private void OnAttackAttempt(Entity<NPCImprintedComponent> ent, ref AttackAttemptEvent args)
-    {
-        if (IsNpc(ent) && args.Target is { } target && ent.Comp.Friendly.Contains(target))
-            args.Cancel();
-    }
-
-    [SubscribeLocalEvent]
     private void OnImprintStartup(Entity<NPCImprintedComponent> ent, ref ComponentStartup args)
     {
         SetLeader(ent, ent.Comp.Leader);

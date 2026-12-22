@@ -30,7 +30,6 @@ public sealed partial class PacificationSystem : EntitySystem
         SubscribeLocalEvent<PacifiedComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<PacifiedComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<PacifiedComponent, BeforeThrowEvent>(OnBeforeThrow);
-        SubscribeLocalEvent<PacifiedComponent, AttackAttemptEvent>(OnAttackAttempt);
         SubscribeLocalEvent<PacifiedComponent, ShotAttemptedEvent>(OnShootAttempt);
         SubscribeLocalEvent<PacifismDangerousAttackComponent, AttemptPacifiedAttackEvent>(OnPacifiedDangerousAttack);
     }
@@ -103,34 +102,6 @@ public sealed partial class PacificationSystem : EntitySystem
 
         if (!PacifiedCanAttack(ent, target, out var reason))
             args.Cancel(ent.Comp, Loc.GetString(reason, ("entity", Identity.Entity(target, EntityManager))));
-    }
-
-    private void OnAttackAttempt(EntityUid uid, PacifiedComponent component, AttackAttemptEvent args)
-    {
-        if (component.DisallowAllCombat || args.Disarm && component.DisallowDisarm)
-        {
-            args.Cancel();
-            return;
-        }
-
-        // If it's a disarm, let it go through (unless we disallow them, which is handled earlier)
-        if (args.Disarm)
-            return;
-
-        // Allow attacking with no target. This should be fine.
-        // If it's a wide swing, that will be handled with a later AttackAttemptEvent raise.
-        if (args.Target == null)
-            return;
-
-        // If we would do zero damage, it should be fine.
-        if (args.Weapon != null && args.Weapon.Value.Comp.Damage.GetTotal() == FixedPoint2.Zero)
-            return;
-
-        if (PacifiedCanAttack(uid, args.Target.Value, out var reason))
-            return;
-
-        ShowPopup((uid, component), args.Target.Value, reason);
-        args.Cancel();
     }
 
     private void OnStartup(EntityUid uid, PacifiedComponent component, ComponentStartup args)

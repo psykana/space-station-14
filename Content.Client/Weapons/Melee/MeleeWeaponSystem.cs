@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Client.Gameplay;
+using Content.Shared.ActionBlocker;
 using Content.Shared.CCVar;
 using Content.Shared.Effects;
 using Content.Shared.IdentityManagement;
@@ -65,7 +66,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         if (!TryGetWeapon(entity, out var weaponUid, out var weapon))
             return;
 
-        if (!CombatMode.IsInCombatMode(entity) || !Blocker.CanAttack(entity, weapon: (weaponUid, weapon)))
+        if (!CombatMode.IsInCombatMode(entity) || !Capabilities.CanPerform(entity, MobCapability.Attack, used: weaponUid))
         {
             weapon.Attacking = false;
             return;
