@@ -9,6 +9,7 @@ namespace Content.Shared.Traits.Assorted;
 
 public sealed partial class LegsParalyzedSystem : EntitySystem
 {
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private MovementSpeedModifierSystem _movementSpeedModifierSystem = default!;
     [Dependency] private StandingStateSystem _standingSystem = default!;
 
@@ -19,17 +20,18 @@ public sealed partial class LegsParalyzedSystem : EntitySystem
         SubscribeLocalEvent<LegsParalyzedComponent, BuckledEvent>(OnBuckled);
         SubscribeLocalEvent<LegsParalyzedComponent, UnbuckledEvent>(OnUnbuckled);
         SubscribeLocalEvent<LegsParalyzedComponent, ThrowPushbackAttemptEvent>(OnThrowPushbackAttempt);
-        SubscribeLocalEvent<LegsParalyzedComponent, UpdateCanMoveEvent>(OnUpdateCanMoveEvent);
     }
 
     private void OnStartup(EntityUid uid, LegsParalyzedComponent component, ComponentStartup args)
     {
         // TODO: In future probably must be surgery related wound
         _movementSpeedModifierSystem.ChangeBaseSpeed(uid, 0, 0, 20);
+        _capabilities.UpdateCanMove(uid);
     }
 
     private void OnShutdown(EntityUid uid, LegsParalyzedComponent component, ref ComponentShutdown args)
     {
+        _capabilities.UpdateCanMove(uid);
         _standingSystem.Stand(uid);
     }
 
@@ -47,11 +49,6 @@ public sealed partial class LegsParalyzedSystem : EntitySystem
     private void OnMobActionAttempt(Entity<LegsParalyzedComponent> ent, ref MobActionAttemptEvent args)
     {
         args.Add(ent.Comp, MobCondition.Immobilized);
-    }
-
-    private void OnUpdateCanMoveEvent(EntityUid uid, LegsParalyzedComponent component, UpdateCanMoveEvent args)
-    {
-        args.Cancel();
     }
 
     private void OnThrowPushbackAttempt(EntityUid uid, LegsParalyzedComponent component, ThrowPushbackAttemptEvent args)

@@ -100,26 +100,6 @@ public sealed partial class VehicleSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnVehicleUpdateCanMove(Entity<VehicleComponent> ent, ref UpdateCanMoveEvent args)
-    {
-        var ev = new VehicleCanRunEvent(ent);
-        RaiseLocalEvent(ent, ref ev);
-        if (!ev.CanRun)
-            args.Cancel();
-    }
-
-    [SubscribeLocalEvent]
-    private void OnOperatorUpdateCanMove(Entity<VehicleOperatorComponent> ent, ref UpdateCanMoveEvent args)
-    {
-        if (ent.Comp.Vehicle is not { } vehicleUid ||
-            !_vehicleQuery.TryComp(vehicleUid, out var vehicle))
-            return;
-
-        if (!CanOperate((vehicleUid, vehicle), ent.Owner))
-            args.Cancel();
-    }
-
-    [SubscribeLocalEvent]
     private void OnOperatorCanAttackFromContainer(Entity<VehicleOperatorComponent> ent, ref CanAttackFromContainerEvent args)
     {
         if (ent.Comp.Vehicle is not { } vehicleUid ||

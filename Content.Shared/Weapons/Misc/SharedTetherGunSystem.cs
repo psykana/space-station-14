@@ -48,7 +48,6 @@ public abstract partial class SharedTetherGunSystem : EntitySystem
         SubscribeAllEvent<RequestTetherMoveEvent>(OnTetherMove);
 
         SubscribeLocalEvent<TetheredComponent, BuckleAttemptEvent>(OnTetheredBuckleAttempt);
-        SubscribeLocalEvent<TetheredComponent, UpdateCanMoveEvent>(OnTetheredUpdateCanMove);
         SubscribeLocalEvent<TetheredComponent, EntGotInsertedIntoContainerMessage>(OnTetheredContainerInserted);
 
         InitializeForce();
@@ -78,11 +77,6 @@ public abstract partial class SharedTetherGunSystem : EntitySystem
     private void OnMobActionAttempt(Entity<TetheredComponent> ent, ref MobActionAttemptEvent args)
     {
         args.Add(ent.Comp, MobCondition.Immobilized);
-    }
-
-    private void OnTetheredUpdateCanMove(EntityUid uid, TetheredComponent component, UpdateCanMoveEvent args)
-    {
-        args.Cancel();
     }
 
     public override void Update(float frameTime)

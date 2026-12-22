@@ -57,7 +57,6 @@ public sealed partial class ClimbSystem : VirtualController
     {
         base.Initialize();
 
-        SubscribeLocalEvent<ClimbingComponent, UpdateCanMoveEvent>(OnMoveAttempt);
         SubscribeLocalEvent<ClimbingComponent, EntParentChangedMessage>(OnParentChange);
         SubscribeLocalEvent<ClimbingComponent, ClimbDoAfterEvent>(OnDoAfter);
         SubscribeLocalEvent<ClimbingComponent, EndCollideEvent>(OnClimbEndCollide);
@@ -150,13 +149,6 @@ public sealed partial class ClimbSystem : VirtualController
     {
         if (ent.Comp.NextTransition != null)
             args.Add(ent.Comp, MobCondition.Immobilized);
-    }
-
-    private void OnMoveAttempt(EntityUid uid, ClimbingComponent component, UpdateCanMoveEvent args)
-    {
-        // Can't move when transition.
-        if (component.NextTransition != null)
-            args.Cancel();
     }
 
     private void OnParentChange(EntityUid uid, ClimbingComponent component, ref EntParentChangedMessage args)

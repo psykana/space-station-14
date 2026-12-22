@@ -13,7 +13,6 @@ namespace Content.Shared.Shuttles.Systems
         public override void Initialize()
         {
             base.Initialize();
-            SubscribeLocalEvent<PilotComponent, UpdateCanMoveEvent>(HandleMovementBlock);
             SubscribeLocalEvent<PilotComponent, ComponentStartup>(OnStartup);
             SubscribeLocalEvent<PilotComponent, ComponentShutdown>(HandlePilotShutdown);
         }
@@ -44,16 +43,6 @@ namespace Content.Shared.Shuttles.Systems
         {
             if (ent.Comp.Console != null)
                 args.Add(ent.Comp, MobCondition.Immobilized);
-        }
-
-        private void HandleMovementBlock(EntityUid uid, PilotComponent component, UpdateCanMoveEvent args)
-        {
-            if (component.LifeStage > ComponentLifeStage.Running)
-                return;
-            if (component.Console == null)
-                return;
-
-            args.Cancel();
         }
     }
 }

@@ -1,23 +1,11 @@
 using Content.Shared.ActionBlocker;
-using Content.Shared.Hands;
-using Content.Shared.Interaction.Events;
-using Content.Shared.Item;
-using Content.Shared.Emoting;
-using Content.Shared.Movement.Events;
 
 namespace Content.Shared.Puppet;
 
 // TODO deduplicate with BlockMovementComponent
 public abstract partial class SharedVentriloquistPuppetSystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _blocker = default!;
-
-    public override void Initialize()
-    {
-        base.Initialize();
-        SubscribeLocalEvent<VentriloquistPuppetComponent, UpdateCanMoveEvent>(Cancel);
-        SubscribeLocalEvent<VentriloquistPuppetComponent, ComponentStartup>(OnStartup);
-    }
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
 
     [SubscribeLocalEvent]
     private void OnMobActionAttempt(Entity<VentriloquistPuppetComponent> ent, ref MobActionAttemptEvent args)
@@ -28,13 +16,15 @@ public abstract partial class SharedVentriloquistPuppetSystem : EntitySystem
             args.Cancel(ent.Comp);
     }
 
-    private void OnStartup(EntityUid uid, VentriloquistPuppetComponent component, ComponentStartup args)
+    [SubscribeLocalEvent]
+    private void OnStartup(Entity<VentriloquistPuppetComponent> ent, ref ComponentStartup args)
     {
-        _blocker.UpdateCanMove(uid);
+        _capabilities.UpdateCanMove(ent);
     }
 
-    private void Cancel<T>(EntityUid uid, VentriloquistPuppetComponent component, T args) where T : CancellableEntityEventArgs
+    [SubscribeLocalEvent]
+    private void OnShutdown(Entity<VentriloquistPuppetComponent> ent, ref ComponentShutdown args)
     {
-        args.Cancel();
+        _capabilities.UpdateCanMove(ent);
     }
 }

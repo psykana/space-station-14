@@ -90,7 +90,6 @@ public abstract partial class SharedMoverController : VirtualController
         SubscribeLocalEvent<MovementSpeedModifierComponent, TileFrictionEvent>(OnTileFriction);
         SubscribeLocalEvent<InputMoverComponent, ComponentStartup>(OnMoverStartup);
         SubscribeLocalEvent<InputMoverComponent, PhysicsBodyTypeChangedEvent>(OnPhysicsBodyChanged);
-        SubscribeLocalEvent<InputMoverComponent, UpdateCanMoveEvent>(OnCanMove);
 
         InitializeInput();
         InitializeRelay();
@@ -655,12 +654,5 @@ public abstract partial class SharedMoverController : VirtualController
         {
             args.Cancel(ent.Comp);
         }
-    }
-
-    private void OnCanMove(Entity<InputMoverComponent> entity, ref UpdateCanMoveEvent args)
-    {
-        // If we don't have a physics component, or have a static body type then we can't move.
-        if (!PhysicsQuery.TryComp(entity, out var body) || body.BodyType == BodyType.Static)
-            args.Cancel();
     }
 }

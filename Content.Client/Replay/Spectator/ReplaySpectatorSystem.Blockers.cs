@@ -1,21 +1,16 @@
 using Content.Shared.ActionBlocker;
-using Content.Shared.Hands;
-using Content.Shared.Interaction.Events;
-using Content.Shared.Inventory.Events;
-using Content.Shared.Item;
-using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Pulling.Events;
-using Content.Shared.Throwing;
 
 namespace Content.Client.Replay.Spectator;
 
 public sealed partial class ReplaySpectatorSystem
 {
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
+
     private void InitializeBlockers()
     {
         // Block most interactions to avoid mispredicts
         // This **shouldn't** be required, but just in case.
-        SubscribeLocalEvent<ReplaySpectatorComponent, UpdateCanMoveEvent>(OnUpdateCanMove);
         SubscribeLocalEvent<ReplaySpectatorComponent, PullAttemptEvent>(OnPullAttempt);
     }
 
@@ -25,9 +20,16 @@ public sealed partial class ReplaySpectatorSystem
         args.Add(ent.Comp, MobCondition.Incapacitated | MobCondition.Immobilized);
     }
 
-    private void OnUpdateCanMove(EntityUid uid, ReplaySpectatorComponent component, CancellableEntityEventArgs args)
+    [SubscribeLocalEvent]
+    private void OnStartup(Entity<ReplaySpectatorComponent> ent, ref ComponentStartup args)
     {
-        args.Cancel();
+        _capabilities.UpdateCanMove(ent);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnShutdown(Entity<ReplaySpectatorComponent> ent, ref ComponentShutdown args)
+    {
+        _capabilities.UpdateCanMove(ent);
     }
 
     private void OnPullAttempt(EntityUid uid, ReplaySpectatorComponent component, PullAttemptEvent args)

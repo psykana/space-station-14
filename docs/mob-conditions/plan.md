@@ -179,14 +179,15 @@ server handles it like a typed line.
 
 ### Step 12. Movement
 
-- [ ] `UpdateCanMove` stores the answer to `CanPerform(uid, Move)`. It returns early while the client applies
+- [x] `UpdateCanMove` stores the answer to `CanPerform(uid, Move)`. It returns early while the client applies
   server state, except for client-side entities (R25).
-- [ ] Add the missing calls: `LegsParalyzedComponent` and `ReplaySpectatorComponent` at start and end,
+- [x] Add the missing calls: `LegsParalyzedComponent` and `ReplaySpectatorComponent` at start and end,
   `VentriloquistPuppetComponent` and `ChasmFallingComponent` at the end. This is a fix of its own and could go
   upstream at any time.
-- [ ] Delete `UpdateCanMoveEvent`. `CanMoveUpdatedEvent` stays.
-- [ ] Tests: `CanMoveStaysCurrent`, `ClientKeepsServerCanMove`.
-- [ ] By hand: drive a vehicle and a mech, ride a wheelchair with paralysed legs, and fly a shuttle.
+- [x] Delete `UpdateCanMoveEvent`. `CanMoveUpdatedEvent` stays.
+- [x] Tests: `CanMoveStaysCurrent`, `ClientKeepsServerCanMove`.
+- [ ] By hand: drive a vehicle and a mech, ride a wheelchair, and fly a shuttle.
+  With paralysed legs the wheelchair should not move: since #43525 upstream ignores a driver who can't move.
 
 ### Step 13. Cleanup
 

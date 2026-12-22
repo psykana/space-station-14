@@ -23,29 +23,14 @@ namespace Content.Shared.ActionBlocker
     {
         [Dependency] private MobCapabilitiesSystem _capabilities = default!;
 
-        // These two methods should probably both live in SharedMoverController
-        // but they're called in a million places and I'm not doing that
-        // refactor right now.
         public bool CanMove(EntityUid uid, InputMoverComponent? component = null)
         {
-            return Resolve(uid, ref component, false) && component.CanMove;
+            return _capabilities.CanMove(uid, component);
         }
 
         public bool UpdateCanMove(EntityUid uid, InputMoverComponent? component = null)
         {
-            if (!Resolve(uid, ref component, false))
-                return false;
-
-            var ev = new UpdateCanMoveEvent(uid);
-            RaiseLocalEvent(uid, ev);
-
-            if (component.CanMove == ev.Cancelled)
-                Dirty(uid, component);
-
-            component.CanMove = !ev.Cancelled;
-            var updatedEv = new CanMoveUpdatedEvent(component.CanMove);
-            RaiseLocalEvent(uid, ref updatedEv);
-            return component.CanMove;
+            return _capabilities.UpdateCanMove(uid, component);
         }
 
         /// <summary>

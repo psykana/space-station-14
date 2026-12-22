@@ -29,21 +29,11 @@ public partial class SharedInteractionSystem
             blocked |= MobCapability.UseHeld;
 
         // Someone who relays their input moves something else.
-        if (!_relayInputMoverQuery.HasComp(ent))
+        if (!_relayInputMoverQuery.TryComp(ent, out var relay) || relay.LifeStage >= ComponentLifeStage.Stopping)
             blocked |= MobCapability.Move;
 
         if ((args.Required & blocked) != 0)
             args.Cancel(ent.Comp);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnMoveAttempt(Entity<BlockMovementComponent> ent, ref UpdateCanMoveEvent args)
-    {
-        // If we're relaying then don't cancel.
-        if (_relayInputMoverQuery.HasComp(ent))
-            return;
-
-        args.Cancel();
     }
 
     [SubscribeLocalEvent]

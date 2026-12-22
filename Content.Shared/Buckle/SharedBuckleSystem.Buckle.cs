@@ -51,7 +51,6 @@ public abstract partial class SharedBuckleSystem
         SubscribeLocalEvent<BuckleComponent, DownAttemptEvent>(OnBuckleDownAttempt);
         SubscribeLocalEvent<BuckleComponent, StandAttemptEvent>(OnBuckleStandAttempt);
         SubscribeLocalEvent<BuckleComponent, ThrowPushbackAttemptEvent>(OnBuckleThrowPushbackAttempt);
-        SubscribeLocalEvent<BuckleComponent, UpdateCanMoveEvent>(OnBuckleUpdateCanMove);
 
         SubscribeLocalEvent<BuckleComponent, BuckleDoAfterEvent>(OnBuckleDoafter);
         SubscribeLocalEvent<BuckleComponent, DoAfterAttemptEvent<BuckleDoAfterEvent>>((uid, comp, ev) =>
@@ -178,19 +177,14 @@ public abstract partial class SharedBuckleSystem
     [SubscribeLocalEvent]
     private void OnMobActionAttempt(Entity<BuckleComponent> ent, ref MobActionAttemptEvent args)
     {
-        // Someone who relays their input, such as a driver, moves something else.
-        if (ent.Comp.Buckled && !HasComp<RelayInputMoverComponent>(ent))
-            args.Add(ent.Comp, MobCondition.Immobilized);
-    }
-
-    private void OnBuckleUpdateCanMove(EntityUid uid, BuckleComponent component, UpdateCanMoveEvent args)
-    {
-        // If we're relaying then don't cancel.
-        if (HasComp<RelayInputMoverComponent>(uid))
+        if (!ent.Comp.Buckled)
             return;
 
-        if (component.Buckled)
-            args.Cancel();
+        // Someone who relays their input, such as a driver, moves something else.
+        if (TryComp<RelayInputMoverComponent>(ent, out var relay) && relay.LifeStage < ComponentLifeStage.Stopping)
+            return;
+
+        args.Add(ent.Comp, MobCondition.Immobilized);
     }
 
     public bool IsBuckled(EntityUid uid, BuckleComponent? component = null)

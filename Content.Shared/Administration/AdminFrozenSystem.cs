@@ -22,7 +22,6 @@ public sealed partial class AdminFrozenSystem : EntitySystem
     {
         SubscribeLocalEvent<AdminFrozenComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<AdminFrozenComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<AdminFrozenComponent, UpdateCanMoveEvent>(OnUpdateCanMove);
         SubscribeLocalEvent<AdminFrozenComponent, PullAttemptEvent>(OnPullAttempt);
         SubscribeLocalEvent<AdminFrozenComponent, InGameOocMessageAttemptEvent>(OnInGameOocMessageAttempt);
         SubscribeLocalEvent<InGameOocMessageAttemptEvent>(OnInGameOocMessageAttemptBroadcast);
@@ -74,14 +73,6 @@ public sealed partial class AdminFrozenSystem : EntitySystem
         }
 
         UpdateCanMove(uid, component, args);
-    }
-
-    private void OnUpdateCanMove(EntityUid uid, AdminFrozenComponent component, UpdateCanMoveEvent args)
-    {
-        if (component.LifeStage > ComponentLifeStage.Running)
-            return;
-
-        args.Cancel();
     }
 
     private void OnShutdown(Entity<AdminFrozenComponent> ent, ref ComponentShutdown args)

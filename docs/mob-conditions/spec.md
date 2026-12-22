@@ -324,7 +324,7 @@ means equipping yourself, because that now asks `Interact` (R4).
 | `AdminFrozenComponent` | `Incapacitated`, `Immobilized` | start, end | Also stops dropping and equipping |
 | `VentriloquistPuppetComponent` | `Incapacitated`, `Immobilized` | start; end is missing today | Also stops attacking, throwing and equipping. The client now knows too. |
 | `ReplaySpectatorComponent` (`Content.Client`) | `Incapacitated`, `Immobilized` | start, end; both missing today | Same |
-| `BuckleComponent`, buckled, not relaying input | `Immobilized` | buckle, unbuckle | Same |
+| `BuckleComponent`, buckled, not relaying input | `Immobilized` | buckle, unbuckle; the relay's start and end | Same, except A.5 |
 | `ClimbingComponent`, mid-climb | `Immobilized` | climb start, end | Same |
 | `PilotComponent`, at a console | `Immobilized` | start, end | Same |
 | `LegsParalyzedComponent` | `Immobilized` | start, end; both missing today | Same |
@@ -394,6 +394,7 @@ is. `Grant` is for abilities that can end.
 | A failed uncuffing says what blocked it, not just that you can't. | R28 |
 | Trying to speak or emote without being able to says so. | R28 |
 | A spell or action that fails because its user is muted no longer adds the mute's own text. | R28 |
+| Someone who stops driving while still strapped in stays put. Until now they could walk off. | R24 |
 | Opening a menu no longer pops up a pacifist's "can't harm" text, or a station AI's "device not responding". | R8 |
 
 ## Appendix B. Tests
@@ -419,7 +420,7 @@ because a missing key returns its own name.
 | R19, R23, R24 | `CanMoveStaysCurrent` | One case per source that blocks `Move`: after it starts and after it ends, `CanMove` equals a live `CanPerform(Move)`. |
 | R21 | `PendingEffectIsSilent` | A delayed mute neither blocks speech nor words the reason until it starts. |
 | R22 | `AttackThroughContainers` | Someone in a locker can't be hit, and can hit only the locker. A mech pilot is excepted. |
-| R25 | `ClientKeepsServerCanMove` | A client that applies the end of a stun ends with the server's `CanMove`. |
+| R25 | `ClientKeepsServerCanMove` | A client that applies the cuffs' state before the end of a pull ends with the server's `CanMove`. |
 | R26 | `SelfUncuffStopsWhenStunned`, `SelfUncuffFinishes` | The do-after is cancelled by a stun and not by the cuffs. |
 | R27 | `DraggedItemIsNotTheTarget` | A station AI may act on a whitelisted device with a body as the used item. |
 | R28 | `WhoSaysWhat` | A cuffed click shows nothing. A station AI's click on a disabled device shows one popup. A held attack on a protected target shows one popup per cooldown. |

@@ -49,7 +49,6 @@ public abstract partial class SharedStunSystem : EntitySystem
         SubscribeLocalEvent<StunOnContactComponent, StartCollideEvent>(OnStunOnContactCollide);
 
         // Attempt event subscriptions.
-        SubscribeLocalEvent<StunnedComponent, UpdateCanMoveEvent>(OnMoveAttempt);
         SubscribeLocalEvent<MobStateComponent, MobStateChangedEvent>(OnMobStateChanged);
 
         // New Status Effect subscriptions
@@ -372,14 +371,6 @@ public abstract partial class SharedStunSystem : EntitySystem
     }
 
     #region Attempt Event Handling
-
-    private void OnMoveAttempt(EntityUid uid, StunnedComponent stunned, UpdateCanMoveEvent args)
-    {
-        if (stunned.LifeStage > ComponentLifeStage.Running)
-            return;
-
-        args.Cancel();
-    }
 
     #endregion
 }

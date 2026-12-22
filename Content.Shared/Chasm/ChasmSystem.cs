@@ -113,9 +113,9 @@ public sealed partial class ChasmSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private static void OnUpdateCanMove(Entity<ChasmFallingComponent> entity, ref UpdateCanMoveEvent args)
+    private void OnFallingShutdown(Entity<ChasmFallingComponent> ent, ref ComponentShutdown args)
     {
-        args.Cancel();
+        _blocker.UpdateCanMove(ent);
     }
     #endregion Event Handlers
 

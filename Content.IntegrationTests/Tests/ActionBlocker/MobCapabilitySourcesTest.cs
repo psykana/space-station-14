@@ -2,18 +2,26 @@
 #pragma warning disable RA0002 // Sets up states directly, without the systems that own them.
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using Content.Client.Replay.Spectator;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Server.Cuffs;
 using Content.Server.NPC.Components;
+using Content.Server.Physics.Controllers;
+using Content.Server.Shuttles.Components;
+using Content.Server.Shuttles.Systems;
+using Content.Server.Weapons.Misc;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration;
+using Content.Shared.Administration.Systems;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Buckle;
 using Content.Shared.Chasm;
 using Content.Shared.Climbing.Components;
+using Content.Shared.Climbing.Systems;
 using Content.Shared.CombatMode.Pacification;
+using Content.Shared.Cuffs.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
@@ -21,6 +29,7 @@ using Content.Shared.Disposal.Unit;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Guardian.Components;
 using Content.Shared.Hands.Components;
+using Content.Shared.Interaction;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Item;
@@ -28,6 +37,7 @@ using Content.Shared.Kitchen.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Puppet;
 using Content.Shared.Shuttles.Components;
@@ -61,10 +71,12 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
     private const string TestMob = "MobHuman";
     private const string KeyedVehicle = "MobCapabilityTestVehicle";
     private const string TestCuffs = "MobCapabilityTestCuffs";
+    private const string PulledMob = "MobCapabilityTestPulledMob";
     private const string TestItem = "MobCapabilityTestItem";
     private const string Borg = "BorgChassisGeneric";
     private const string Mech = "MechRipley";
     private const string Chair = "Chair";
+    private const string TetherGun = "WeaponTetherGunAdmin";
     private static readonly ProtoId<DamageTypePrototype> Blunt = "Blunt";
     private const string ForcedSleep = "StatusEffectForcedSleeping";
     private const string Muted = "StatusEffectMuted";
@@ -87,6 +99,21 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
       key: !type:ContainerSlot
 
 - type: entity
+  id: MobCapabilityTestPulledMob # the client applies the states in the order of the last three
+  components:
+  - type: Physics
+    bodyType: KinematicController
+  - type: Hands
+    hands:
+      hand_right:
+        location: Right
+    sortedHands:
+    - hand_right
+  - type: InputMover
+  - type: Cuffable
+  - type: Pullable
+
+- type: entity
   id: MobCapabilityTestCuffs
   components:
   - type: Handcuff
@@ -102,13 +129,20 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
     [SidedDependency(Side.Server)] private readonly AdminFrozenSystem _frozen = default!;
     [SidedDependency(Side.Server)] private readonly SharedBuckleSystem _buckle = default!;
     [SidedDependency(Side.Server)] private readonly SharedContainerSystem _container = default!;
+    [SidedDependency(Side.Server)] private readonly ChasmSystem _chasm = default!;
+    [SidedDependency(Side.Server)] private readonly ClimbSystem _climb = default!;
     [SidedDependency(Side.Server)] private readonly CuffableSystem _cuffable = default!;
     [SidedDependency(Side.Server)] private readonly DamageableSystem _damageable = default!;
     [SidedDependency(Side.Server)] private readonly MobThresholdSystem _thresholds = default!;
+    [SidedDependency(Side.Server)] private readonly MoverController _mover = default!;
     [SidedDependency(Side.Server)] private readonly SharedPhysicsSystem _physics = default!;
     [SidedDependency(Side.Server)] private readonly PullingSystem _pulling = default!;
+    [SidedDependency(Side.Server)] private readonly RejuvenateSystem _rejuvenate = default!;
+    [SidedDependency(Side.Server)] private readonly SharedTransformSystem _transform = default!;
+    [SidedDependency(Side.Server)] private readonly ShuttleConsoleSystem _shuttleConsole = default!;
     [SidedDependency(Side.Server)] private readonly StatusEffectsSystem _status = default!;
     [SidedDependency(Side.Server)] private readonly SharedStunSystem _stun = default!;
+    [SidedDependency(Side.Server)] private readonly TetherGunSystem _tether = default!;
     [SidedDependency(Side.Server)] private readonly VehicleSystem _vehicle = default!;
     [SidedDependency(Side.Client)] private readonly MobCapabilitiesSystem _cCapabilities = default!;
     [SidedDependency(Side.Client)] private readonly ActionBlockerSystem _cBlocker = default!;
@@ -154,18 +188,19 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
         [
             // A.1
             new("nothing", MobCondition.None, MobCapability.None, _ => null),
-            new("crit", MobCondition.Unconscious, MobCapability.None, uid => Hurt(uid, 150)),
-            new("dead", MobCondition.Unconscious, MobCapability.None, uid => Hurt(uid, 250)),
+            new("crit", MobCondition.Unconscious, MobCapability.None, uid => Hurt(uid, 150)) { End = _rejuvenate.PerformRejuvenate },
+            new("dead", MobCondition.Unconscious, MobCapability.None, uid => Hurt(uid, 250)) { End = _rejuvenate.PerformRejuvenate },
             new("borg in crit", Helpless, MobCapability.None, uid => Hurt(uid, 150))
             {
                 Mob = Borg,
                 NewlyAllowed = MobCapability.Conscious | MobCapability.Speak | MobCapability.Emote,
+                End = _rejuvenate.PerformRejuvenate,
             },
             new("dead borg", MobCondition.Unconscious, MobCapability.None, uid =>
             {
                 _thresholds.SetMobStateThreshold(uid, 140, MobState.Dead); // before it falls apart
                 return Hurt(uid, 150);
-            }) { Mob = Borg },
+            }) { Mob = Borg, End = _rejuvenate.PerformRejuvenate },
             new("asleep", MobCondition.Unconscious | Helpless, MobCapability.None, uid =>
             {
                 SEntMan.RemoveComponent<SleepEmitSoundComponent>(uid);
@@ -178,21 +213,31 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
                     SEntMan.RemoveComponent<SleepingComponent>(uid);
                 },
             },
-            new("stunned", Helpless, MobCapability.None, uid => Did(_stun.TryAddStunDuration(uid, TimeSpan.FromMinutes(1)))),
+            new("stunned", Helpless, MobCapability.None, uid => Did(_stun.TryAddStunDuration(uid, TimeSpan.FromMinutes(1))))
+            {
+                End = uid => _status.TryRemoveStatusEffect(uid, SharedStunSystem.StunId),
+            },
             new("cuffed", MobCondition.Restrained, MobCapability.None, Cuff),
             new("cuffed and pulled", MobCondition.Restrained | MobCondition.Immobilized, MobCapability.None, uid =>
             {
                 Cuff(uid);
                 return Did(_pulling.TryStartPull(SpawnHere(TestMob), uid));
-            }),
+            })
+            {
+                End = uid => _pulling.TryStopPull(uid, SComp<PullableComponent>(uid)),
+            },
             new("ghost", MobCondition.Incorporeal, MobCapability.None, Add<GhostComponent>),
             new("admin ghost", MobCondition.None, MobCapability.None, uid => Add<GhostComponent>(uid, c => c.CanGhostInteract = true)),
-            new("frozen", Helpless, MobCapability.None, Add<AdminFrozenComponent>),
+            new("frozen", Helpless, MobCapability.None, Add<AdminFrozenComponent>) { End = Remove<AdminFrozenComponent> },
             new("puppet", Helpless, MobCapability.Emote, Add<VentriloquistPuppetComponent>)
             {
                 NewlyBlocked = MobCapability.Attack,
+                End = Remove<VentriloquistPuppetComponent>,
             },
-            new("buckled", MobCondition.Immobilized, MobCapability.None, uid => Did(_buckle.TryBuckle(uid, uid, SpawnHere(Chair)))),
+            new("buckled", MobCondition.Immobilized, MobCapability.None, uid => Did(_buckle.TryBuckle(uid, uid, SpawnHere(Chair))))
+            {
+                End = uid => _buckle.Unbuckle(uid, null),
+            },
             new("buckled driver", MobCondition.None, MobCapability.None, uid =>
             {
                 Did(_buckle.TryBuckle(uid, uid, SpawnHere(Chair)));
@@ -205,7 +250,7 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
             {
                 OwnerOnly = true,
             },
-            new("paralyzed legs", MobCondition.Immobilized, MobCapability.None, Add<LegsParalyzedComponent>),
+            new("paralyzed legs", MobCondition.Immobilized, MobCapability.None, Add<LegsParalyzedComponent>) { End = Remove<LegsParalyzedComponent> },
             new("tethered", MobCondition.Immobilized, MobCapability.None, Add<TetheredComponent>),
             new("falling", MobCondition.Immobilized, MobCapability.None,
                 uid => Add<ChasmFallingComponent>(uid, c => c.NextDeletionTime = STiming.CurTime + TimeSpan.FromMinutes(1))),
@@ -217,14 +262,20 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
             {
                 _frozen.FreezeAndMute(uid);
                 return null;
-            }),
+            }) { End = Remove<AdminFrozenComponent> },
             new("in disposals", MobCondition.None, Hands | MobCapability.Attack, Add<BeingDisposedComponent>),
             new("on a kitchen spike", MobCondition.None,
                 MobCapability.UseHeld | MobCapability.Pickup | MobCapability.Drop | MobCapability.Throw | MobCapability.Attack | MobCapability.ChangeDirection,
                 Add<KitchenSpikeHookedComponent>),
-            new("blocked", MobCondition.None, Hands | MobCapability.ChangeDirection | MobCapability.Move, Add<BlockMovementComponent>),
+            new("blocked", MobCondition.None, Hands | MobCapability.ChangeDirection | MobCapability.Move, Add<BlockMovementComponent>)
+            {
+                End = Remove<BlockMovementComponent>,
+            },
             new("blocked movement only", MobCondition.None, MobCapability.ChangeDirection | MobCapability.Move,
-                uid => Add<BlockMovementComponent>(uid, c => c.BlockInteraction = c.BlockUse = false)),
+                uid => Add<BlockMovementComponent>(uid, c => c.BlockInteraction = c.BlockUse = false))
+            {
+                End = Remove<BlockMovementComponent>,
+            },
             new("blocked driver", MobCondition.None, Hands | MobCapability.ChangeDirection, uid =>
             {
                 Add<RelayInputMoverComponent>(uid);
@@ -234,8 +285,15 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
             {
                 _physics.SetBodyType(uid, BodyType.Static);
                 return null;
-            }),
-            new("vehicle without a key", MobCondition.None, MobCapability.Move, _ => null) { Mob = KeyedVehicle },
+            })
+            {
+                End = uid => _physics.SetBodyType(uid, BodyType.KinematicController),
+            },
+            new("vehicle without a key", MobCondition.None, MobCapability.Move, _ => null)
+            {
+                Mob = KeyedVehicle,
+                End = uid => Did(_container.Insert(SpawnHere("VehicleKeyJanicart"), _container.GetContainer(uid, "key"))),
+            },
             new("driver without hands", MobCondition.None, MobCapability.Move, uid =>
             {
                 Drive(uid);
@@ -316,6 +374,88 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
         ];
     }
 
+    /// <summary>
+    /// Sources of <see cref="GetCases"/> that tell the mover about themselves only when the game starts them,
+    /// and drivers that leave their vehicle.
+    /// </summary>
+    private List<Case> GetMovementCases()
+    {
+        return
+        [
+            new("climbing", MobCondition.Immobilized, MobCapability.None, uid =>
+            {
+                var table = SpawnHere("Table");
+                _transform.SetCoordinates(uid, _transform.GetMoverCoordinates(table).Offset(new Vector2(1, 0)));
+                SEntMan.EnsureComponent<ClimbingComponent>(uid);
+                _climb.Climb(uid, uid, table, silent: true);
+                return null;
+            })
+            {
+                End = _ => { }, // it ends by itself
+            },
+            new("piloting", MobCondition.Immobilized, MobCapability.None, uid =>
+            {
+                var console = SpawnHere("ComputerShuttle");
+                SEntMan.EnsureComponent<PilotComponent>(uid);
+                _shuttleConsole.AddPilot(console, uid, SComp<ShuttleConsoleComponent>(console));
+                return null;
+            })
+            {
+                End = _shuttleConsole.RemovePilot,
+            },
+            new("tethered", MobCondition.Immobilized, MobCapability.None, uid =>
+            {
+                var gun = SpawnHere(TetherGun);
+                return Did(_tether.TryTether(gun, uid, null, SComp<TetherGunComponent>(gun)));
+            })
+            {
+                End = uid =>
+                {
+                    var gun = SComp<TetheredComponent>(uid).Tetherer;
+                    SEntMan.EventBus.RaiseLocalEvent(gun, new ActivateInWorldEvent(uid, gun, true));
+                },
+            },
+            new("falling", MobCondition.Immobilized, MobCapability.None, uid =>
+            {
+                Did(_chasm.StartFalling(SpawnWith<ChasmComponent>(), uid, playSound: false, playEmote: false) != null);
+                return null;
+            })
+            {
+                End = Remove<ChasmFallingComponent>,
+            },
+            new("cuffed driver", MobCondition.Restrained, MobCapability.Move, uid =>
+            {
+                Drive(uid);
+                return Cuff(uid);
+            })
+            {
+                End = uid => _vehicle.TryRemoveOperator((uid, SComp<VehicleOperatorComponent>(uid))),
+            },
+            new("buckled, no longer driving", MobCondition.Immobilized, MobCapability.None, uid =>
+            {
+                Did(_buckle.TryBuckle(uid, uid, SpawnHere(Chair)));
+                _mover.SetRelay(uid, SpawnHere(TestMob));
+                Assert.That(_capabilities.CanMove(uid), "A driver can be buckled.");
+                Remove<RelayInputMoverComponent>(uid);
+                return null;
+            })
+            {
+                End = uid => _buckle.Unbuckle(uid, null),
+            },
+            new("blocked, no longer driving", MobCondition.None, MobCapability.Move, uid =>
+            {
+                Add<BlockMovementComponent>(uid);
+                _mover.SetRelay(uid, SpawnHere(TestMob));
+                Assert.That(_capabilities.CanMove(uid), "A driver can be blocked.");
+                Remove<RelayInputMoverComponent>(uid);
+                return null;
+            })
+            {
+                End = Remove<BlockMovementComponent>,
+            },
+        ];
+    }
+
     #region Setup
 
     private EntityUid SpawnHere(string? id)
@@ -341,6 +481,11 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
         if (SEntMan.ComponentFactory.GetRegistration<T>().NetID != null)
             SEntMan.Dirty(uid, comp);
         return null;
+    }
+
+    private void Remove<T>(EntityUid uid) where T : IComponent
+    {
+        SEntMan.RemoveComponent<T>(uid);
     }
 
     private EntityUid SpawnWith<T>(Action<T>? setup = null) where T : IComponent, new()
@@ -533,6 +678,109 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
         });
     }
 
+    [Test, Description("The stored CanMove follows each source that blocks movement, without anyone else refreshing it.")]
+    public async Task CanMoveStaysCurrent()
+    {
+        await AddGravity();
+        await AddAtmosphere();
+
+        var cases = GetMovementCases();
+        var names = cases.Select(c => c.Name).ToHashSet();
+        names.Add("driver without hands"); // nobody loses their hands while driving
+        cases.AddRange(GetCases().Where(c =>
+            ((MobCapabilitiesSystem.GetBlocked(c.Adds) | c.Cancels) & MobCapability.Move) != 0 && !names.Contains(c.Name)));
+
+        var spawned = new List<(Case Test, EntityUid Uid)>();
+        await Server.WaitPost(() =>
+        {
+            foreach (var test in cases)
+            {
+                spawned.Add((test, SpawnHere(test.Mob)));
+            }
+        });
+        await RunTicks(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            using (Assert.EnterMultipleScope())
+            {
+                foreach (var (test, uid) in spawned)
+                {
+                    test.Start(uid);
+                    Check(test, uid, false);
+                }
+            }
+        });
+
+        await Server.WaitAssertion(() =>
+        {
+            using (Assert.EnterMultipleScope())
+            {
+                foreach (var (test, uid) in spawned)
+                {
+                    Assert.That(test.End, Is.Not.Null, $"{test.Name} never ends.");
+                    test.End?.Invoke(uid);
+                }
+            }
+        });
+        await RunSeconds(1);
+
+        await Server.WaitAssertion(() =>
+        {
+            using (Assert.EnterMultipleScope())
+            {
+                foreach (var (test, uid) in spawned)
+                {
+                    Check(test, uid, true);
+                }
+            }
+        });
+
+        // The only source that exists just on the client.
+        await Client.WaitAssertion(() =>
+        {
+            var uid = CSpawnAtPosition(TestMob, CEntMan.GetCoordinates(PlayerCoords));
+            CEntMan.AddComponent<ReplaySpectatorComponent>(uid);
+            Assert.That(_cCapabilities.CanMove(uid), Is.False);
+            CEntMan.RemoveComponent<ReplaySpectatorComponent>(uid);
+            Assert.That(_cCapabilities.CanMove(uid));
+            CEntMan.DeleteEntity(uid);
+        });
+
+        void Check(Case test, EntityUid uid, bool ended)
+        {
+            var when = ended ? "ended" : "started";
+            Assert.That(_capabilities.CanPerform(uid, MobCapability.Move), Is.EqualTo(ended), $"{test.Name} {when}: live");
+            Assert.That(_capabilities.CanMove(uid), Is.EqualTo(ended), $"{test.Name} {when}: stored");
+        }
+    }
+
+    [Test, Description("The client keeps the server's CanMove, although it applies the cuffs before the end of the pull.")]
+    public async Task ClientKeepsServerCanMove()
+    {
+        await AddGravity();
+
+        var mob = EntityUid.Invalid;
+        await Server.WaitPost(() =>
+        {
+            mob = SpawnHere(PulledMob);
+            Cuff(mob);
+            Did(_pulling.TryStartPull(SpawnHere(TestMob), mob));
+        });
+        await RunTicks(10);
+        Assert.That(_capabilities.CanMove(mob), Is.False);
+        Assert.That(_cCapabilities.CanMove(ToClientUid(mob)), Is.False);
+
+        await Server.WaitPost(() =>
+        {
+            SEntMan.Dirty(mob, SComp<CuffableComponent>(mob));
+            Did(_pulling.TryStopPull(mob, SComp<PullableComponent>(mob)));
+        });
+        await RunTicks(10);
+        Assert.That(_capabilities.CanMove(mob));
+        Assert.That(_cCapabilities.CanMove(ToClientUid(mob)));
+    }
+
     [Test, Description("Temporary: the new system answers as the old one, except where a difference is intended.")]
     public async Task OldAndNewAgree()
     {
@@ -577,7 +825,6 @@ public sealed class MobCapabilitySourcesTest : InteractionTest
         EntityUid? target)
     {
         Same(MobCapability.Interact, before.CanInteract(uid, target), now.CanPerform(uid, MobCapability.Interact, target));
-        Same(MobCapability.Move, before.UpdateCanMove(uid), now.CanPerform(uid, MobCapability.Move));
         return;
 
         void Same(MobCapability act, bool could, bool can)

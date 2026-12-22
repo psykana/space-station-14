@@ -193,15 +193,6 @@ public abstract partial class SharedCuffableSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void HandleMoveAttempt(Entity<CuffableComponent> ent, ref UpdateCanMoveEvent args)
-    {
-        if (ent.Comp.CanStillInteract || !TryComp(ent, out PullableComponent? pullable) || !pullable.BeingPulled)
-            return;
-
-        args.Cancel();
-    }
-
-    [SubscribeLocalEvent]
     private void HandleStopPull(Entity<CuffableComponent> ent, ref AttemptStopPullingEvent args)
     {
         if (args.User == null || !Exists(args.User.Value))
