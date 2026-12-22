@@ -131,7 +131,6 @@
   description: Scare your crew members because of boredom!
   components:
   - type: Action
-    checkCanInteract: false
     startDelay: true
     useDelay: 120
   - type: Sprite

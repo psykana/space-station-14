@@ -26,7 +26,6 @@ public abstract partial class SharedActionsSystem : EntitySystem
 {
     [Dependency] protected IGameTiming GameTiming = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private ActionContainerSystem _actionContainer = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
@@ -349,9 +348,14 @@ public abstract partial class SharedActionsSystem : EntitySystem
 
     private void OnValidate(Entity<ActionComponent> ent, ref ActionValidateEvent args)
     {
-        if ((ent.Comp.CheckConsciousness && !_capabilities.CanPerform(args.User, MobCapability.Conscious))
-            || (ent.Comp.CheckCanInteract && !_actionBlocker.CanInteract(args.User, null)))
+        if (!IsCapable(args.User, ent))
             args.Invalid = true;
+    }
+
+    private bool IsCapable(EntityUid user, ActionComponent action, EntityUid? target = null)
+    {
+        return action.Requires == MobCapability.None
+               || _capabilities.CanPerform(user, action.Requires, target, ignoring: action.Ignoring);
     }
 
     private void OnInstantValidate(Entity<InstantActionComponent> ent, ref ActionValidateEvent args)
@@ -455,7 +459,7 @@ public abstract partial class SharedActionsSystem : EntitySystem
         if (_whitelist.IsWhitelistPass(comp.Blacklist, target))
             return false;
 
-        if (_actionQuery.Comp(uid).CheckCanInteract && !_actionBlocker.CanInteract(user, target))
+        if (!IsCapable(user, _actionQuery.Comp(uid), target))
             return false;
 
         if (user == target)

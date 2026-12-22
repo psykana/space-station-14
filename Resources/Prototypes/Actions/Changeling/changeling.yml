@@ -32,7 +32,7 @@
   - type: Action
     useDelay: 10
     raiseOnAction: true
-    checkCanInteract: false
+    requires: Conscious
   - type: Sprite
     sprite: Interface/Actions/changeling2.rsi
     layers:
@@ -108,8 +108,7 @@
   - type: Action
     raiseOnAction: true
     useDelay: 2
-    checkCanInteract: false # You can heal even if you are killed
-    checkConsciousness: false
+    requires: None # You can heal even if you are killed
   - type: ActionRequirements
     failPopup: changeling-action-fail-on-fire
     failPopupType: MediumCaution # Youre on fire so we make it more noticable cause youre likely panicked
@@ -199,8 +198,7 @@
     popup: suicide-action-popup
   - type: Action
     raiseOnAction: true
-    checkCanInteract: false # You can transform if you are killed
-    checkConsciousness: false
+    requires: None # You can transform if you are killed
     itemIconStyle: BigAction
   - type: Sprite
     sprite: Interface/Actions/changeling2.rsi
@@ -396,8 +394,7 @@
     useDelay: 1
     itemIconStyle: BigAction
     raiseOnAction: true
-    checkCanInteract: false
-    checkConsciousness: false
+    requires: None
   - type: Sprite
     sprite: Interface/Actions/changeling2.rsi
     layers:
@@ -542,8 +539,7 @@
   - type: Action
     useDelay: 5
     raiseOnAction: true
-    checkCanInteract: false
-    checkConsciousness: false
+    requires: None
   - type: Sprite
     sprite: Interface/Actions/changeling2.rsi
     layers:

@@ -10,7 +10,6 @@ namespace Content.Shared.Alert;
 public abstract partial class AlertsSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private MobCapabilitiesSystem _capabilities = default!;
 
     [Dependency] private EntityQuery<AlertsComponent> _alertsQuery = default!;
@@ -380,8 +379,7 @@ public abstract partial class AlertsSystem : EntitySystem
         if (alert.ClickEvent is not { } clickEvent)
             return false;
 
-        if ((alert.CheckConsciousness && !_capabilities.CanPerform(user, MobCapability.Conscious))
-            || (alert.CheckCanInteract && !_actionBlocker.CanInteract(user, null)))
+        if (alert.Requires != MobCapability.None && !_capabilities.CanPerform(user, alert.Requires, ignoring: alert.Ignoring))
             return false;
 
         clickEvent.Handled = false;

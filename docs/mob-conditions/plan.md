@@ -133,16 +133,16 @@ The smallest switch, to prove the method.
 
 ### Step 8. Actions and alerts
 
-- [ ] `Requires` and `Ignoring` replace `CheckCanInteract` and `CheckConsciousness` on `ActionComponent` and
+- [x] `Requires` and `Ignoring` replace `CheckCanInteract` and `CheckConsciousness` on `ActionComponent` and
   `AlertPrototype` (R35).
-- [ ] Migrate the prototypes:
+- [x] Migrate the prototypes:
 
 | Becomes | Prototypes |
 |---|---|
 | `requires: Conscious` | `ActionChangelingBiodegrade`, `ActionScream`, `ActionActivateFreedomImplant`, `ActionActivateEmpImplant`, `ActionActivateScramImplant`, `ActionToggleWagging`, `ActionStethoscope`; the alerts `Fire` and `Handcuffed` |
 | `requires: None` | `ActionChangelingStasis`, `ActionChangelingLastResort`, `ActionChangelingRapidRecovery`, `ActionChangelingAdaptiveCamouflage`, `BaseMentalAction` and what inherits it, such as `ActionGhostBoo` |
 
-- [ ] Test: `ActionRequirements`.
+- [x] Test: `ActionRequirements`.
 
 ### Step 9. Attacking and disarming
 

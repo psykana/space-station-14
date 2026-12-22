@@ -40,6 +40,7 @@ public abstract partial class SharedActionsSystem
             BreakOnDamage = ent.Comp.BreakOnDamage,
             DamageThreshold = ent.Comp.DamageThreshold,
             RequireCanInteract = ent.Comp.RequireCanInteract,
+            Ignoring = _actionQuery.Comp(ent).Ignoring,
             ExamineText = ent.Comp.ExamineText == null ? null : Loc.GetString(ent.Comp.ExamineText, ("user", Identity.Entity(performer, EntityManager)), ("target", Identity.Entity(target, EntityManager)), ("action", ent)),
         };
 

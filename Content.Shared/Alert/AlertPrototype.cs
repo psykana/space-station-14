@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
 using Robust.Shared.Utility;
@@ -99,16 +100,16 @@ public sealed partial class AlertPrototype : IPrototype, IInheritingPrototype
     public BaseAlertEvent? ClickEvent;
 
     /// <summary>
-    /// If the click event should be blocked if the user cannot currently interact
+    /// What the user must be capable of to click this. If this is none, nothing about the user can stop it.
     /// </summary>
     [DataField]
-    public bool CheckCanInteract = true;
+    public MobCapability Requires = MobCapability.Interact;
 
     /// <summary>
-    /// If the click event should be blocked if the user is currently unconscious
+    /// Conditions of the user that don't stop the click, such as being cuffed.
     /// </summary>
     [DataField]
-    public bool CheckConsciousness = true;
+    public MobCondition Ignoring;
 
     /// <param name="severity">severity level, if supported by this alert</param>
     /// <returns>the icon path to the texture for the provided severity level</returns>

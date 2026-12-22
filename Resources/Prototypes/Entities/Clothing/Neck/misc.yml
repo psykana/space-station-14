@@ -24,7 +24,7 @@
   - type: Action
     priority: -1
     itemIconStyle: BigAction
-    checkCanInteract: false
+    requires: Conscious
   - type: Sprite
     sprite: Clothing/Neck/Misc/stethoscope.rsi
     layers:

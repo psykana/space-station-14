@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
@@ -85,18 +86,16 @@ public sealed partial class ActionComponent : Component
     public EntityUid? EntIcon;
 
     /// <summary>
-    ///     Whether the action system should block this action if the user cannot currently interact. Some spells or
-    ///     abilities may want to disable this and implement their own checks.
+    /// What the user must be capable of. If this is none, nothing about the user can stop the action.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public bool CheckCanInteract = true;
+    public MobCapability Requires = MobCapability.Interact;
 
     /// <summary>
-    /// Whether to check if the user is conscious or not. Can be used instead of <see cref="CheckCanInteract"/>
-    /// for a more permissive check.
+    /// Conditions of the user that don't stop this action, such as being cuffed.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public bool CheckConsciousness = true;
+    public MobCondition Ignoring;
 
     /// <summary>
     ///     If true, this will cause the action to only execute locally without ever notifying the server.
