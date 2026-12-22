@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Armor;
 using Content.Shared.Clothing.Components;
 using Content.Shared.DoAfter;
@@ -37,6 +38,7 @@ public abstract partial class InventorySystem
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private SharedStrippableSystem _strippable = default!;
     [Dependency] private ThrowingSystem _throwingSystem = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
 
     private static readonly ProtoId<ItemSizePrototype> PocketableItemSize = "Small";
 
@@ -329,6 +331,10 @@ public abstract partial class InventorySystem
             return false;
         }
 
+        // Someone who strips another entity is checked by the do-after.
+        if (actor == target && !_capabilities.CanPerform(actor, MobCapability.Interact, target))
+            return false;
+
         var attemptEvent = new IsEquippingAttemptEvent(actor, target, itemUid, slotDefinition);
         RaiseLocalEvent(actor, attemptEvent, true);
 
@@ -593,6 +599,9 @@ public abstract partial class InventorySystem
             reason = "interaction-system-user-interaction-cannot-reach";
             return false;
         }
+
+        if (actor == target && !_capabilities.CanPerform(actor, MobCapability.Interact, target))
+            return false;
 
         var attemptEvent = new IsUnequippingAttemptEvent(actor, target, itemUid, slotDefinition);
         RaiseLocalEvent(actor, attemptEvent, true);

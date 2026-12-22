@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Examine;
 using Content.Shared.Eye;
 using Content.Shared.Ghost.Components;
@@ -35,6 +36,7 @@ public abstract partial class SharedPointingSystem : EntitySystem
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] protected ISharedPlayerManager PlayerManager = default!;
     [Dependency] private ITileDefinitionManager _tileDefinitionManager = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private SharedMapSystem _map = default!;
 
     [Dependency] private EntityQuery<InventoryComponent> _inventoryQuery = default!;
@@ -132,6 +134,9 @@ public abstract partial class SharedPointingSystem : EntitySystem
             return false;
 
         if (IsPointingArrow(pointed))
+            return false;
+
+        if (!_capabilities.CanPerform(pointer, MobCapability.Conscious))
             return false;
 
         var ev = new PointAttemptEvent(pointer);

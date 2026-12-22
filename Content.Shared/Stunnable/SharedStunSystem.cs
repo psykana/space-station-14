@@ -51,8 +51,6 @@ public abstract partial class SharedStunSystem : EntitySystem
         // Attempt event subscriptions.
         SubscribeLocalEvent<StunnedComponent, UpdateCanMoveEvent>(OnMoveAttempt);
         SubscribeLocalEvent<StunnedComponent, AttackAttemptEvent>(OnAttempt);
-        SubscribeLocalEvent<StunnedComponent, IsEquippingAttemptEvent>(OnEquipAttempt);
-        SubscribeLocalEvent<StunnedComponent, IsUnequippingAttemptEvent>(OnUnequipAttempt);
         SubscribeLocalEvent<MobStateComponent, MobStateChangedEvent>(OnMobStateChanged);
 
         // New Status Effect subscriptions
@@ -387,20 +385,6 @@ public abstract partial class SharedStunSystem : EntitySystem
     private void OnAttempt(EntityUid uid, StunnedComponent stunned, CancellableEntityEventArgs args)
     {
         args.Cancel();
-    }
-
-    private void OnEquipAttempt(EntityUid uid, StunnedComponent stunned, IsEquippingAttemptEvent args)
-    {
-        // is this a self-equip, or are they being stripped?
-        if (args.User == uid)
-            args.Cancel();
-    }
-
-    private void OnUnequipAttempt(EntityUid uid, StunnedComponent stunned, IsUnequippingAttemptEvent args)
-    {
-        // is this a self-equip, or are they being stripped?
-        if (args.User == uid)
-            args.Cancel();
     }
 
     #endregion

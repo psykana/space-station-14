@@ -402,7 +402,7 @@ because a missing key returns its own name.
 |---|---|---|
 | R1, R10 | `MaskForgivesOnlyWhatItNames` | A cuffed mob passes `Interact` ignoring `Restrained`. It fails once stunned, once cancelled, and once the capability is revoked. |
 | R3 | `NoSourcesMeansDefaults` | A bare entity passes `Interact` and fails `Speak`, `Emote` and `Complex`. |
-| R4, R5 | `NeighboursKeepTheirEvents` | A brain can't point. A buckled mob can't pull its chair. A mob whose knockdown ends while it sleeps stands up on waking. |
+| R4, R5 | `MobCapabilityNeighboursTest` | A brain can't point. A buckled mob can't pull its chair. Someone cuffed can't dress themselves, but others can. A mob whose knockdown ends while it sleeps stands up on waking. |
 | R6 | `ConditionTable` | `GetBlocked` matches §3.1, row by row. |
 | R7 | `EveryMemberHasText` | Every condition and capability has its locale key. |
 | R8 | `CheckingChangesNothing` | Repeated failing checks show no popup and leave a forced-line grant in place. |

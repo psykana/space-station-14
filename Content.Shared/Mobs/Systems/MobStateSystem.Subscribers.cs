@@ -33,10 +33,8 @@ public partial class MobStateSystem
     {
         SubscribeLocalEvent<MobStateComponent, AttackAttemptEvent>(CheckAct);
         SubscribeLocalEvent<MobStateComponent, EmoteAttemptEvent>(CheckAct);
-        SubscribeLocalEvent<MobStateComponent, StartPullAttemptEvent>(CheckAct);
         SubscribeLocalEvent<MobStateComponent, UpdateCanMoveEvent>(CheckAct);
         SubscribeLocalEvent<MobStateComponent, StandAttemptEvent>(CheckAct);
-        SubscribeLocalEvent<MobStateComponent, PointAttemptEvent>(OnPointAttempt);
     }
 
     [SubscribeLocalEvent]
@@ -181,34 +179,6 @@ public partial class MobStateSystem
                 args.Cancel();
                 break;
         }
-    }
-
-    private void OnPointAttempt(Entity<MobStateComponent> ent, ref PointAttemptEvent args)
-    {
-        switch (ent.Comp.CurrentState)
-        {
-            case MobState.Dead:
-            case MobState.Critical:
-                args.Cancel();
-                break;
-        }
-    }
-
-    [SubscribeLocalEvent]
-
-    private void OnEquipAttempt(EntityUid target, MobStateComponent component, IsEquippingAttemptEvent args)
-    {
-        // is this a self-equip, or are they being stripped?
-        if (args.User == target)
-            CheckAct(target, component, args);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnUnequipAttempt(EntityUid target, MobStateComponent component, IsUnequippingAttemptEvent args)
-    {
-        // is this a self-equip, or are they being stripped?
-        if (args.User == target)
-            CheckAct(target, component, args);
     }
 
     [SubscribeLocalEvent]

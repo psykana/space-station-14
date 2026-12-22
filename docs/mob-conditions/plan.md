@@ -125,11 +125,11 @@ The smallest switch, to prove the method.
 
 ### Step 7. Pointing, pulling, equipping
 
-- [ ] `SharedPointingSystem` asks `Conscious` before it raises `PointAttemptEvent`.
-- [ ] `CanEquip` and `CanUnequip` ask `Interact` when the actor is the target. Forced equips skip both methods,
+- [x] `SharedPointingSystem` asks `Conscious` before it raises `PointAttemptEvent`.
+- [x] `CanEquip` and `CanUnequip` ask `Interact` when the actor is the target. Forced equips skip both methods,
   as today.
-- [ ] Pulling already asks. Delete the handlers listed under "Go" in A.4.
-- [ ] Test: `NeighboursKeepTheirEvents`.
+- [x] Pulling already asks. Delete the handlers listed under "Go" in A.4.
+- [x] Test: `MobCapabilityNeighboursTest`.
 
 ### Step 8. Actions and alerts
 

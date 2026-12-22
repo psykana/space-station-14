@@ -819,22 +819,6 @@ public abstract partial class SharedCuffableSystem : EntitySystem
             args.Cancel();
     }
 
-    [SubscribeLocalEvent]
-    private void OnEquipAttempt(Entity<CuffableComponent> ent, ref IsEquippingAttemptEvent args)
-    {
-        // is this a self-equip, or are they being stripped?
-        if (args.User == ent.Owner)
-            CheckAct(ent.Owner, ent.Comp, args);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnUnequipAttempt(Entity<CuffableComponent> ent, ref IsUnequippingAttemptEvent args)
-    {
-        // is this a self-equip, or are they being stripped?
-        if (args.User == ent.Owner)
-            CheckAct(ent.Owner, ent.Comp, args);
-    }
-
     #endregion
 
     /// <summary>
