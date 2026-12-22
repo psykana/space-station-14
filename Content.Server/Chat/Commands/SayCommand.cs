@@ -1,4 +1,5 @@
 using Content.Server.Chat.Systems;
+using Content.Server.Damage.ForceSay;
 using Content.Shared.Administration;
 using Content.Shared.Chat;
 using Robust.Shared.Console;
@@ -10,6 +11,7 @@ namespace Content.Server.Chat.Commands
     internal sealed partial class SayCommand : LocalizedEntityCommands
     {
         [Dependency] private ChatSystem _chatSystem = default!;
+        [Dependency] private DamageForceSaySystem _forceSay = default!;
         public override string Command => "say";
 
         public override void Execute(IConsoleShell shell, string argStr, string[] args)
@@ -36,7 +38,8 @@ namespace Content.Server.Chat.Commands
             if (string.IsNullOrEmpty(message))
                 return;
 
-            _chatSystem.TrySendInGameICMessage(playerEntity, message, InGameICChatType.Speak, ChatTransmitRange.Normal, false, shell, player);
+            _chatSystem.TrySendInGameICMessage(playerEntity, message, InGameICChatType.Speak, ChatTransmitRange.Normal, false, shell, player,
+                ignoring: _forceSay.UseGrant(playerEntity));
         }
     }
 }

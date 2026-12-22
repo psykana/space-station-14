@@ -258,7 +258,7 @@ tick for every moving mob.
   |---|---|---|
   | Typed, or spoken by code | `Speak`, or `Emote` for an emote | nothing |
   | Last Words | `Speak` | `Unconscious`, `Silenced` |
-  | A forced line, while its grant lasts | `Speak` | `Unconscious` |
+  | Typed or forced, while a grant lasts | `Speak` | `Unconscious` |
   | Gasp, deathgasp, auto-emote marked `reflex`, a hologram repeating its user's emote | `Reflex` | nothing |
 
   An emoticon inside a line, such as `:)`, is an emote of its own. If both are refused, only the line says
@@ -269,10 +269,13 @@ tick for every moving mob.
 
 - **R32. Forced lines** (`DamageForceSaySystem`). The server asks the client for whatever was typed when
   an awake mob is hurt badly or stunned, and when a mob falls asleep or goes from alive to crit or dead.
-  Each request leaves one grant, `AllowNextCritSpeechComponent`, which lasts three times the ping. The
-  client answers with a message type of its own. If the grant is still there, the server removes it and
-  sends the line with the mask above. If not, it treats the line as typed. Nothing else reads or spends
-  the grant.
+  The client answers with a message type of its own. Each request leaves one grant,
+  `AllowNextCritSpeechComponent`, which lasts three times the ping. Falling unconscious leaves one even if
+  the last request was too recent for another, because the player may have just sent a line.
+
+  The next line from an unconscious player uses up the grant and is sent with the mask above, whether it
+  was forced or came from `say` or `whisper`. Without a grant, a forced line is like any other. Emotes and
+  lines spoken by code never use the grant, and neither does anyone awake.
 - **R33. Reflexes aren't choices**, so they need no marker, and crit and sleep don't stop them. A
   deathgasp and a faked death still don't happen while `Silenced`, as today.
 - **R34. A borg in crit is awake.** `MobStateComponent.CriticalConditions` says what crit adds. It
@@ -426,7 +429,7 @@ because a missing key returns its own name.
 | R28 | `WhoSaysWhat` | A cuffed click shows nothing. A station AI's click on a disabled device shows one popup. A held attack on a protected target shows one popup per cooldown. |
 | R29 | `PickupsExplain` | A two-handed item says why from the floor, from a bag and from an item slot. A stunned mob that fails to pick it up is told nothing, and neither is one that only checks. |
 | R28, R31 | `LastWordsThroughChat`, `AdminMuteStopsLastWords`, `FoxHasNoLastWords`, `RefusedLineSaysWhy` | Sent through `ChatSystem`: a muted mob in crit is heard, a typed line isn't, and an admin mute stops both. A fox gets no dialog and is told why. So is a player whose line is refused. |
-| R32 | `ForcedLineThroughChat` | Sent through `ChatSystem`: an emote doesn't spend the grant, the forced line is heard once, and the next one isn't. |
+| R32 | `ForcedLineThroughChat`, `LateLineThroughChat`, `AwakeLineKeepsGrant` | An emote and a line spoken by code don't use the grant. A forced line is heard once, and the next one isn't. So is a line typed just before crit, even if the server didn't ask for one. A line from someone awake leaves the grant in place. |
 | R33 | `AnimalsGasp` | A cat, which has no `EmotingComponent`, gasps in crit. It doesn't once admin-muted. |
 | R34 | `CritBorg` | A crit borg talks and points but can't interact or move. Dead, it can do none of these. |
 | R35 | `ActionRequirements` | Each row of the table in §9, for an action and for an alert, awake, cuffed, stunned and in crit. |

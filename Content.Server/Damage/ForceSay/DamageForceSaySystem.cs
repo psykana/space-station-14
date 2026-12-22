@@ -75,9 +75,31 @@ public sealed partial class DamageForceSaySystem : EntitySystem
         RaiseNetworkEvent(new DamageForceSayEvent { Suffix = useSuffix ? suffix : null }, actor.PlayerSession);
 
         // They may be unconscious by the time they answer.
+        AllowNextLine(ent);
+    }
+
+    /// <summary>
+    /// Lets the player's next line through even if they are unconscious when it arrives.
+    /// </summary>
+    private void AllowNextLine(EntityUid uid)
+    {
+        if (!TryComp<ActorComponent>(uid, out var actor))
+            return;
+
         // timeout is *3 ping to compensate for roundtrip + leeway
-        var grant = EnsureComp<AllowNextCritSpeechComponent>(ent);
+        var grant = EnsureComp<AllowNextCritSpeechComponent>(uid);
         grant.Timeout = _timing.CurTime + TimeSpan.FromMilliseconds(actor.PlayerSession.Ping * 3);
+    }
+
+    /// <summary>
+    /// What a player's line ignores. Uses up the grant if the line needs it.
+    /// </summary>
+    public MobCondition UseGrant(EntityUid uid)
+    {
+        if (_capabilities.CanPerform(uid, MobCapability.Conscious))
+            return MobCondition.None;
+
+        return RemComp<AllowNextCritSpeechComponent>(uid) ? MobCondition.Unconscious : MobCondition.None;
     }
 
     [SubscribeNetworkEvent]
@@ -86,14 +108,12 @@ public sealed partial class DamageForceSaySystem : EntitySystem
         if (args.SenderSession.AttachedEntity is not { } uid || string.IsNullOrWhiteSpace(ev.Message))
             return;
 
-        // Without a grant, this is a line like any other.
-        var ignoring = RemComp<AllowNextCritSpeechComponent>(uid) ? MobCondition.Unconscious : MobCondition.None;
         _chat.TrySendInGameICMessage(uid,
             ev.Message.Trim(),
             ev.Whisper ? InGameICChatType.Whisper : InGameICChatType.Speak,
             ChatTransmitRange.Normal,
             player: args.SenderSession,
-            ignoring: ignoring);
+            ignoring: UseGrant(uid));
     }
 
     private void OnSleep(Entity<DamageForceSayComponent> ent, ref SleepStateChangedEvent args)
@@ -105,6 +125,7 @@ public sealed partial class DamageForceSaySystem : EntitySystem
             return;
 
         TryForceSay(ent);
+        AllowNextLine(ent); // even if nothing was asked, they may have just sent a line
     }
 
     private void OnStunned(Entity<DamageForceSayComponent> ent, ref StunnedEvent args)
@@ -145,5 +166,6 @@ public sealed partial class DamageForceSaySystem : EntitySystem
         // no suffix for the drama
         // LING IN MAI-
         TryForceSay(ent, false);
+        AllowNextLine(ent);
     }
 }

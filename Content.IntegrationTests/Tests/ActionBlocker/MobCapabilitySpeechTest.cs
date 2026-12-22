@@ -23,6 +23,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Pointing;
 using Content.Shared.StatusEffectNew;
 using Robust.Client.UserInterface.Controls;
+using Robust.Server.Console;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
@@ -53,6 +54,7 @@ public sealed class MobCapabilitySpeechTest : InteractionTest
     private static PoolSettings NeverReconnected => new() { Connected = true, Dirty = true, Fresh = true };
 
     [SidedDependency(Side.Client)] private PopupSystem _cPopups = default!;
+    [SidedDependency(Side.Server)] private IServerConsoleHost _console = default!;
     [SidedDependency(Side.Server)] private AdminFrozenSystem _frozen = default!;
     [SidedDependency(Side.Server)] private ChatSystem _chat = default!;
     [SidedDependency(Side.Server)] private DamageableSystem _damageable = default!;
@@ -86,12 +88,11 @@ public sealed class MobCapabilitySpeechTest : InteractionTest
     }
 
     /// <summary>
-    /// Sends a line as if the player had typed it.
+    /// Sends a line the way the client does when the player has typed it.
     /// </summary>
-    private async Task Type(string message, InGameICChatType type = InGameICChatType.Speak)
+    private async Task Type(string message, string command = "say")
     {
-        await Server.WaitPost(() =>
-            _chat.TrySendInGameICMessage(SPlayer, message, type, ChatTransmitRange.Normal, player: ServerSession));
+        await Server.WaitPost(() => _console.ExecuteCommand(ServerSession, $"{command} \"{message}\""));
         await RunTicks(5);
     }
 
@@ -217,7 +218,7 @@ public sealed class MobCapabilitySpeechTest : InteractionTest
             grant!.Timeout = STiming.CurTime + TimeSpan.FromMinutes(1);
 
             _chat.TrySendInGameICMessage(SPlayer, "giggles", InGameICChatType.Emote, ChatTransmitRange.Normal, player: ServerSession);
-            _chat.TrySendInGameICMessage(SPlayer, "Typed", InGameICChatType.Speak, ChatTransmitRange.Normal, player: ServerSession);
+            _chat.TrySendInGameICMessage(SPlayer, "Spoken by code", InGameICChatType.Speak, ChatTransmitRange.Normal);
             Assert.That(SEntMan.HasComponent<AllowNextCritSpeechComponent>(SPlayer), "Another line used the grant.");
         });
         await RunSeconds(1);
@@ -231,6 +232,38 @@ public sealed class MobCapabilitySpeechTest : InteractionTest
             CEntMan.EntityNetManager!.SendSystemNetworkMessage(new ForcedLineEvent("Again", false)));
         await RunSeconds(1);
         Assert.That(Heard().Count(), Is.EqualTo(1), "The grant was used twice.");
+    }
+
+    [Test, Description("A line that arrives just after its player fell into crit is heard, even if they were hurt just before.")]
+    public async Task LateLineThroughChat([Values("say", "whisper")] string command)
+    {
+        await Server.WaitAssertion(() =>
+        {
+            // The server won't ask the client for another line yet.
+            SEntMan.GetComponent<DamageForceSayComponent>(SPlayer).NextAllowedTime = STiming.CurTime + TimeSpan.FromMinutes(1);
+            PutInCrit(SPlayer);
+
+            // Tests have no ping, so the grant wouldn't last.
+            Assert.That(SEntMan.TryGetComponent(SPlayer, out AllowNextCritSpeechComponent? grant), "No line is allowed.");
+            grant!.Timeout = STiming.CurTime + TimeSpan.FromMinutes(1);
+        });
+
+        await Type("Ling in maint", command);
+        Assert.That(Heard(), Is.EqualTo(new[] { "Ling in maint" }));
+
+        await Type("Again", command);
+        Assert.That(Heard().Count(), Is.EqualTo(1), "The grant was used twice.");
+    }
+
+    [Test, Description("Someone awake doesn't need the grant, so their lines don't use it.")]
+    public async Task AwakeLineKeepsGrant()
+    {
+        await Server.WaitPost(() =>
+            SEntMan.EnsureComponent<AllowNextCritSpeechComponent>(SPlayer).Timeout = STiming.CurTime + TimeSpan.FromMinutes(1));
+
+        await Type("Hi");
+        Assert.That(Heard(), Is.EqualTo(new[] { "Hi" }));
+        Assert.That(SEntMan.HasComponent<AllowNextCritSpeechComponent>(SPlayer));
     }
 
     [Test, Description("Gasping is a reflex. It needs neither the ability to emote nor consciousness, but an admin mute stops it.")]
