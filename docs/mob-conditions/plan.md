@@ -113,13 +113,15 @@ The smallest switch, to prove the method.
 
 ### Step 6. Uncuffing
 
-- [ ] Add `DoAfterArgs.Ignoring`. `SharedDoAfterSystem` passes it to `CanPerform`, together with the do-after's
+- [x] Add `DoAfterArgs.Ignoring`. `SharedDoAfterSystem` passes it to `CanPerform`, together with the do-after's
   target.
-- [ ] `TryUncuff` and `Uncuff` ask `CanPerform` directly, forgiving `Restrained` when you uncuff yourself.
-- [ ] The do-after sets the same mask and drops `RequireCanInteract = false`.
-- [ ] Delete `UncuffAttemptEvent`, which only the cuffs listen to, and the switching of `CanStillInteract`
+- [x] `TryUncuff` asks `CanPerform` directly, forgiving `Restrained` when you uncuff yourself. `Uncuff` doesn't
+  ask: its check never ran, because the event wasn't broadcast, and freedom implants and changelings rely on
+  breaking cuffs while stunned.
+- [x] The do-after sets the same mask and drops `RequireCanInteract = false`.
+- [x] Delete `UncuffAttemptEvent`, which only the cuffs listen to, and the switching of `CanStillInteract`
   inside its handler.
-- [ ] Test: `SelfUncuffStopsWhenStunned`.
+- [x] Test: `SelfUncuffStopsWhenStunned`.
 
 ### Step 7. Pointing, pulling, equipping
 

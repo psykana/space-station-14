@@ -1,8 +1,10 @@
 #nullable enable
+using System.Collections.Generic;
 using System.Linq;
 using Content.Client.Popups;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.Tests.Interaction;
+using Content.Server.Cuffs;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Silicons.StationAi;
 using Robust.Shared.GameObjects;
@@ -20,9 +22,34 @@ public sealed class MobCapabilityConsumersTest : InteractionTest
 {
     private const string Device = "MobCapabilityConsumersDevice";
     private const string Item = "MobCapabilityConsumersItem";
+    private const string Mob = "MobCapabilityConsumersMob";
+    private const string Cuffs = "MobCapabilityConsumersCuffs";
 
     [TestPrototypes]
     private const string Prototypes = $@"
+- type: entity
+  parent: InteractionTestMob
+  id: {Mob}
+  components:
+  - type: Hands
+    hands:
+      hand_right:
+        location: Right
+      hand_left:
+        location: Left
+    sortedHands:
+    - hand_right
+    - hand_left
+  - type: Cuffable
+
+- type: entity
+  id: {Cuffs}
+  components:
+  - type: Handcuff
+    breakoutTime: 1
+    used: true
+  - type: UseDelay
+
 - type: entity
   id: {Device}
   components:
@@ -38,7 +65,10 @@ public sealed class MobCapabilityConsumersTest : InteractionTest
     state: icon
 ";
 
+    protected override string PlayerPrototype => Mob;
+
     [SidedDependency(Side.Client)] private PopupSystem _cPopups = default!;
+    [SidedDependency(Side.Server)] private CuffableSystem _cuffable = default!;
     [SidedDependency(Side.Server)] private MobCapabilitiesSystem _capabilities = default!;
     [SidedDependency(Side.Server)] private SharedStationAiSystem _stationAi = default!;
 
@@ -50,9 +80,13 @@ public sealed class MobCapabilityConsumersTest : InteractionTest
         await PressKey(EngineKeyFunctions.Use);
         await RunTicks(10);
 
-        var labels = _cPopups.CursorLabels.Select(label => label.Text)
+        Assert.That(GetPopups(), Is.EquivalentTo(messages));
+    }
+
+    private IEnumerable<string> GetPopups()
+    {
+        return _cPopups.CursorLabels.Select(label => label.Text)
             .Concat(_cPopups.WorldLabels.Select(label => label.Text));
-        Assert.That(labels, Is.EquivalentTo(messages));
     }
 
     private async Task<string> GetText(string key)
@@ -89,6 +123,55 @@ public sealed class MobCapabilityConsumersTest : InteractionTest
 
         await Server.WaitAssertion(() =>
             Assert.That(HandSys.IsHolding(SPlayer, STarget!.Value), Is.False));
+    }
+
+    private async Task StartSelfUncuff()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var cuffs = SEntMan.SpawnAtPosition(Cuffs, SEntMan.GetCoordinates(PlayerCoords));
+            Assert.That(_cuffable.TryAddNewCuffs(SPlayer, SPlayer, cuffs), "Failed to cuff the player.");
+            Assert.That(_capabilities.GetConditions(SPlayer), Is.EqualTo(MobCondition.Restrained));
+
+            _cuffable.TryUncuff(SPlayer, SPlayer);
+        });
+        await RunTicks(5);
+
+        Assert.That(ActiveDoAfters.Count(), Is.EqualTo(1), "The cuffs stopped the player from taking them off.");
+    }
+
+    [Test]
+    public async Task SelfUncuffFinishes()
+    {
+        await StartSelfUncuff();
+        await AwaitDoAfters();
+
+        await Server.WaitAssertion(() =>
+            Assert.That(_capabilities.GetConditions(SPlayer), Is.EqualTo(MobCondition.None)));
+    }
+
+    [Test]
+    public async Task SelfUncuffStopsWhenStunned()
+    {
+        await StartSelfUncuff();
+
+        await Server.WaitPost(() =>
+            SEntMan.EnsureComponent<TestCapabilitySourceComponent>(SPlayer).Adds = MobCondition.Incapacitated);
+        await RunTicks(5);
+
+        var reason = await GetText("mob-condition-blocked-incapacitated");
+        Assert.That(ActiveDoAfters, Is.Empty, "A stunned player kept taking off their cuffs.");
+        Assert.That(GetPopups(), Has.None.EqualTo(reason));
+
+        // Wait for the delay between attempts.
+        await RunSeconds(2);
+        await Server.WaitPost(() => _cuffable.TryUncuff(SPlayer, SPlayer));
+        await RunTicks(5);
+
+        Assert.That(ActiveDoAfters, Is.Empty);
+        Assert.That(GetPopups(), Has.One.EqualTo(reason));
+        await Server.WaitAssertion(() =>
+            Assert.That(_capabilities.GetConditions(SPlayer), Is.EqualTo(MobCondition.Restrained | MobCondition.Incapacitated)));
     }
 
     [Test]

@@ -387,7 +387,7 @@ is. `Grant` is for abilities that can end.
 | A dead, muted or admin-muted borg can't talk. | R31 |
 | A creature with no `SpeechComponent` can't give Last Words: 77 of 261 prototypes, such as foxes and penguins. | R10 |
 | Hitting a mob that is already unconscious no longer sends off what its player was typing. The line was refused anyway. | R32 |
-| Uncuffing yourself stops if you are stunned or fall asleep midway. | R26 |
+| Taking off cuffs, your own or someone else's, stops if you are stunned or fall asleep midway. | R26 |
 | A failed uncuffing says what blocked it, not just that you can't. | R28 |
 | Trying to speak without being able to says so. | R28 |
 | Opening a menu no longer pops up a pacifist's "can't harm" text, or a station AI's "device not responding". | R8 |
@@ -416,7 +416,7 @@ because a missing key returns its own name.
 | R21 | `PendingEffectIsSilent` | A delayed mute neither blocks speech nor words the reason until it starts. |
 | R22 | `AttackThroughContainers` | Someone in a locker can't be hit, and can hit only the locker. A mech pilot is excepted. |
 | R25 | `ClientKeepsServerCanMove` | A client that applies the end of a stun ends with the server's `CanMove`. |
-| R26 | `SelfUncuffStopsWhenStunned` | The do-after is cancelled by a stun and not by the cuffs. |
+| R26 | `SelfUncuffStopsWhenStunned`, `SelfUncuffFinishes` | The do-after is cancelled by a stun and not by the cuffs. |
 | R27 | `DraggedItemIsNotTheTarget` | A station AI may act on a whitelisted device with a body as the used item. |
 | R28 | `WhoSaysWhat` | A cuffed click shows nothing. A station AI's click on a disabled device shows one popup. A held attack on a protected target shows one popup per cooldown. |
 | R29 | `PickupsExplain` | A two-handed item says why from the floor, from a bag and from an item slot. A stunned mob that fails to pick it up is told nothing, and neither is one that only checks. |

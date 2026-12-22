@@ -49,6 +49,7 @@ public abstract partial class SharedCuffableSystem : EntitySystem
     [Dependency] private ISharedAdminLogManager _adminLog = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedContainerSystem _container = default!;
@@ -80,54 +81,6 @@ public abstract partial class SharedCuffableSystem : EntitySystem
         args.Add(ent.Comp, MobCondition.Restrained);
         if (_pullableQuery.TryComp(ent, out var pullable) && pullable.BeingPulled)
             args.Add(ent.Comp, MobCondition.Immobilized);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnUncuffAttempt(ref UncuffAttemptEvent args)
-    {
-        if (args.Cancelled)
-            return;
-
-        if (!Exists(args.User) || Deleted(args.User))
-        {
-            // Should this even be possible?
-            args.Cancelled = true;
-            return;
-        }
-
-        // If the user is the target, special logic applies.
-        // This is because the CanInteract blocking of the cuffs prevents self-uncuff.
-        if (args.User == args.Target)
-        {
-            if (!TryComp<CuffableComponent>(args.User, out var cuffable))
-            {
-                DebugTools.Assert($"{args.User} tried to uncuff themselves but they are not cuffable.");
-                return;
-            }
-
-            // We temporarily allow interactions so the cuffable system does not block itself.
-            // It's assumed that this will always be false.
-            // Otherwise they would not be trying to uncuff themselves.
-            cuffable.CanStillInteract = true;
-            Dirty(args.User, cuffable);
-
-            if (!_actionBlocker.CanInteract(args.User, args.User))
-                args.Cancelled = true;
-
-            cuffable.CanStillInteract = false;
-            Dirty(args.User, cuffable);
-        }
-        else
-        {
-            // Check if the user can interact.
-            if (!_actionBlocker.CanInteract(args.User, args.Target))
-                args.Cancelled = true;
-        }
-
-        if (args.Cancelled)
-        {
-            _popup.PopupEntity(Loc.GetString("cuffable-component-cannot-interact-message"), args.Target, args.User);
-        }
     }
 
     [SubscribeLocalEvent]
@@ -694,11 +647,11 @@ public abstract partial class SharedCuffableSystem : EntitySystem
         if (!target.Comp.Container.ContainedEntities.Contains(cuff))
             Log.Warning("A user is trying to remove handcuffs that aren't in the owner's container. This should never happen!");
 
-        var attempt = new UncuffAttemptEvent(user, target);
-        RaiseLocalEvent(user, ref attempt, true);
-
-        if (attempt.Cancelled)
+        // Cuffs don't stop you from taking them off, but anything else does.
+        var ignoring = isOwner ? MobCondition.Restrained : MobCondition.None;
+        if (!_capabilities.CanPerform(user, MobCapability.Interact, out var reason, target, ignoring: ignoring))
         {
+            _popup.PopupEntity(reason, target, user);
             return;
         }
 
@@ -724,7 +677,7 @@ public abstract partial class SharedCuffableSystem : EntitySystem
             BreakOnWeightlessMove = false,
             BreakOnDamage = true,
             NeedHand = true,
-            RequireCanInteract = false, // Trust in UncuffAttemptEvent
+            Ignoring = ignoring,
             DistanceThreshold = 1f // shorter than default but still feels good
         };
 
@@ -779,14 +732,6 @@ public abstract partial class SharedCuffableSystem : EntitySystem
 
         if (!cuffsToRemove.Comp.Used || cuffsToRemove.Comp.Removing || TerminatingOrDeleted(cuffsToRemove) || TerminatingOrDeleted(target))
             return;
-
-        if (user != null)
-        {
-            var attempt = new UncuffAttemptEvent(user.Value, target);
-            RaiseLocalEvent(user.Value, ref attempt);
-            if (attempt.Cancelled)
-                return;
-        }
 
         cuffsToRemove.Comp.Removing = true;
         cuffsToRemove.Comp.Used = false;

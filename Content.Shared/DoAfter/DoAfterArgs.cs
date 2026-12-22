@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Serialization;
 
@@ -159,6 +160,12 @@ public sealed partial class DoAfterArgs
     /// </summary>
     [DataField]
     public bool RequireCanInteract = true;
+
+    /// <summary>
+    ///     Conditions of the user that <see cref="RequireCanInteract"/> forgives. Should match the act this delays.
+    /// </summary>
+    [DataField]
+    public MobCondition Ignoring;
     #endregion
 
     #region Duplicates
@@ -281,6 +288,7 @@ public sealed partial class DoAfterArgs
         BreakOnDamage = other.BreakOnDamage;
         DamageThreshold = other.DamageThreshold;
         RequireCanInteract = other.RequireCanInteract;
+        Ignoring = other.Ignoring;
         AttemptFrequency = other.AttemptFrequency;
         BlockDuplicate = other.BlockDuplicate;
         CancelDuplicate = other.CancelDuplicate;

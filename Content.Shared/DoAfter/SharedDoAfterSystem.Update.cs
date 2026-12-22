@@ -1,3 +1,4 @@
+using Content.Shared.ActionBlocker;
 using Content.Shared.Gravity;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -275,8 +276,11 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
                 return true;
         }
 
-        if (args.RequireCanInteract && !_actionBlocker.CanInteract(args.User, args.Target))
+        if (args.RequireCanInteract
+            && !_capabilities.CanPerform(args.User, MobCapability.Interact, args.Target, ignoring: args.Ignoring))
+        {
             return true;
+        }
 
         return false;
     }

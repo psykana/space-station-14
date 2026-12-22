@@ -121,17 +121,7 @@ public sealed partial class HandcuffComponent : Component
     public SoundSpecifier EndUncuffSound = new SoundPathSpecifier("/Audio/Items/Handcuffs/cuff_takeoff_end.ogg");
 }
 
-/// <summary>
-/// Event fired on the User when the User attempts to uncuff the Target.
-/// Should generate popups on the User.
-/// </summary>
-[ByRefEvent]
-public record struct UncuffAttemptEvent(EntityUid User, EntityUid Target)
-{
-    public readonly EntityUid User = User;
-    public readonly EntityUid Target = Target;
-    public bool Cancelled = false;
-}
+
 
 /// <summary>
 /// Event raised on an entity being uncuffed to determine any modifiers to the amount of time it takes to uncuff them.
